@@ -902,7 +902,7 @@ function edgeDirOk(e, u, v) {
   return ow[e.name] === 'ccw' ? cr > 0 : cr < 0;
 }
 // shortest legal taxi route (a heap keeps it quick on a big airport's thousands of taxiway points)
-function findPath(from, to, allowed, avoid, xr) { // xr: runways it may cross (with a clearance)
+function findPath(from, to, allowed, avoid, xr, soft) { // xr: runways it may cross (with a clearance); soft: the named taxiways are a strong preference, not a wall
   if (from === to) return [];
   const best = new Map([[from, 0]]), prev = new Map(), h = [[0, from]];
   const push = it => { h.push(it); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } };
@@ -916,8 +916,9 @@ function findPath(from, to, allowed, avoid, xr) { // xr: runways it may cross (w
       if (e.rwy || (e.pave && !xr)) continue; // never along a runway; across its pavement only on a crossing
       if (avoid && avoid.has(v)) continue;
       if (!edgeDirOk(e, u, v)) continue;
-      if (allowed && e.name && e.name !== 'ramp' && !allowed.has(e.name)) continue;
-      const nd = d0 + e.len + (xr && NODES[v].kind === 'rwy' ? 0.4 : 0); // a crossing costs time: only worth it to save real distance
+      const off = allowed && e.name && e.name !== 'ramp' && !allowed.has(e.name);
+      if (off && !soft) continue;
+      const nd = d0 + e.len * (off ? 12 : 1) + (xr && NODES[v].kind === 'rwy' ? 0.4 : 0); // off the given route only to join it (a lead-in, a short link) // a crossing costs time: only worth it to save real distance
       if (!best.has(v) || nd < best.get(v)) { best.set(v, nd); prev.set(v, u); push([nd, v]); }
     }
   }
@@ -934,10 +935,10 @@ function crossable(ac) {
   const r = ac.kind === 'dep' ? S.rwyArr : S.rwyDep;
   return RWY[r] && !RWY[r].closed ? new Set([r]) : null;
 }
-function taxiPlan(ac, from, to, allowed) {
-  const plain = findPath(from, to, allowed), xr = crossable(ac);
+function taxiPlan(ac, from, to, allowed, soft) {
+  const plain = findPath(from, to, allowed, null, null, soft), xr = crossable(ac);
   const len = p => { let L = 0, c = NODES[from]; for (const k of p) { const n = NODES[k]; L += dist(c.x, c.y, n.x, n.y); c = n; } return L; };
-  const xp = xr ? findPath(from, to, allowed, null, xr) : null;
+  const xp = xr ? findPath(from, to, allowed, null, xr, soft) : null;
   const xs = xp ? crossingsOf(from, xp) : [];
   if (xp && xs.length && (!plain || len(xp) < len(plain) * 0.75 - 0.2)) return { path: xp, xs };
   return plain ? { path: plain, xs: [] } : null;
@@ -2085,13 +2086,16 @@ function applyCmd(ac, c, ai) {
         const want = depRwyName();
         if (c.rwy && c.rwy !== want) return U(`we need runway ${want} for departure`);
         const target = S.depEntry.hs;
-        const allowed = c.via ? new Set([...c.via, S.depEntry.name]) : null;
+        const known = c.via ? c.via.filter(v => TWNAMES.has(v)) : null;
+        if (c.via && !known.length) return U(`say again the route, we don't have taxiway ${c.via.map(sayTwy).join(', ')}`);
+        const allowed = known ? new Set([...known, S.depEntry.name]) : null;
         let plan = taxiPlan(ac, ac.node, target, allowed), note = '';
+        if (!plan && allowed) plan = taxiPlan(ac, ac.node, target, allowed, true); // join the given route by the shortest lead-in and links
         if (!plan) { plan = taxiPlan(ac, ac.node, target, null); note = 'route'; }
         if (!plan) return U('unable, no route');
         const path = plan.path;
         ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
-        const via = c.via && !note ? c.via.join(', ') : routeNames(ac.node, path).join(', ');
+        const via = known && !note ? known.join(', ') : routeNames(ac.node, path).join(', ');
         const xsay = plan.xs.length ? `, hold short runway ${rwySay(plan.xs[0].rid)}` : '';
         return R(`${note ? 'Unable that route. ' : ''}Runway ${want}, taxi via ${via}${xsay}, hold short runway ${want}`, ['taxi']);
       }
@@ -2103,12 +2107,14 @@ function applyCmd(ac, c, ai) {
           GATES.forEach(x => { if (x.occ === ac.id) x.occ = null; }); seatAtGate(ac, g);
         }
         const g = GATES.find(g => g.n === ac.gate);
-        const allowed = c.via ? new Set(c.via) : null;
-        const plan = taxiPlan(ac, ac.node, g.node, allowed) || taxiPlan(ac, ac.node, g.node, null);
+        const known = c.via ? c.via.filter(v => TWNAMES.has(v)) : null;
+        if (c.via && !known.length) return U(`say again the route, we don't have taxiway ${c.via.map(sayTwy).join(', ')}`);
+        const allowed = known ? new Set(known) : null;
+        const plan = taxiPlan(ac, ac.node, g.node, allowed) || (allowed && taxiPlan(ac, ac.node, g.node, allowed, true)) || taxiPlan(ac, ac.node, g.node, null);
         if (!plan) return U('unable, no route');
         const path = plan.path;
         ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing_in'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
-        const via = c.via ? c.via.join(', ') : routeNames(ac.node, path).join(', ');
+        const via = known ? known.join(', ') : routeNames(ac.node, path).join(', ');
         return R(`Taxi to ${standWord()} ${ac.gate} via ${via}${plan.xs.length ? `, hold short runway ${rwySay(plan.xs[0].rid)}` : ''}`, ['taxi_in']);
       }
       return Q('taxi');

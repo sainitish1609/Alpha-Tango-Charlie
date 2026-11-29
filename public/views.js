@@ -58,14 +58,33 @@
         c.fillStyle = '#8A98A6'; c.font = '600 11px Inconsolata, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(rw.names.E, X(rw.x1) - 16, Y(rw.y)); c.fillText(rw.names.W, X(rw.x2) + 16, Y(rw.y));
       }
-      // taxiway names at the middle of each named stretch
-      if (M > 0.25) {
-        c.fillStyle = '#6D7C8A'; c.font = '10px Inconsolata, monospace';
-        const done = new Set();
-        for (const e of EDGES) { if (!e.name || e.rwy || e.name === 'ramp' || done.has(e.name) || e.len < 0.05) continue; done.add(e.name); const a = NODES[e.a], b = NODES[e.b]; c.fillText(e.name, (X(a.x) + X(b.x)) / 2, (Y(a.y) + Y(b.y)) / 2); }
+      // taxiway names: the airport's own sign positions first, then repeated along every taxiway
+      // (about every 300 m on screen-sized spacing), never on top of each other
+      const placed = [], free = (x, y, w) => !placed.some(p => Math.abs(p[0] - x) < (p[2] + w) / 2 + 6 && Math.abs(p[1] - y) < 16);
+      const label = (nm, x, y) => {
+        if (x < r.x - 20 || x > r.x + r.w + 20 || y < r.y - 10 || y > r.y + r.h + 10) return;
+        c.font = '600 11px Inconsolata, monospace'; const w = c.measureText(nm).width + 8;
+        if (!free(x, y, w)) return; placed.push([x, y, w]);
+        c.fillStyle = 'rgba(8,12,16,.85)'; c.fillRect(x - w / 2, y - 8, w, 15);
+        c.strokeStyle = '#B89A2E'; c.lineWidth = 1; c.strokeRect(x - w / 2 + 0.5, y - 7.5, w - 1, 14);
+        c.fillStyle = '#F2D05A'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nm, x, y + 0.5);
+      };
+      for (const [nm, x, y] of (LAYOUT.data.labels || [])) label(nm, X(x), Y(y));
+      const step = Math.max(0.06, 160 / (M * 1852)); // NM between repeats: about 160 px apart on screen
+      const along = {};
+      for (const e of EDGES) {
+        if (!e.name || e.rwy || e.name === 'ramp') continue;
+        const a = NODES[e.a], b = NODES[e.b]; let acc = (along[e.name] || 0) + e.len;
+        if (acc >= step || along[e.name] === undefined) { label(e.name, (X(a.x) + X(b.x)) / 2, (Y(a.y) + Y(b.y)) / 2); acc = 0; }
+        along[e.name] = acc;
       }
-      // stands as small ticks
-      c.fillStyle = '#3A4652'; for (const g of GATES) { const n = NODES[g.node]; c.fillRect(X(n.x) - 1.5, Y(n.y) - 1.5, 3, 3); }
+      // stands as small ticks, numbered when close enough to read
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (const g of GATES) {
+        const n = NODES[g.node], x = X(n.x), y = Y(n.y);
+        c.fillStyle = '#4A5866'; c.fillRect(x - 1.5, y - 1.5, 3, 3);
+        if (M > 0.5 && x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) { c.font = '10px Inconsolata, monospace'; c.fillStyle = '#8FA0B0'; c.fillText(String(g.n), x, y - 9); }
+      }
       c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     },
     asdeTarget(c, ac, x, y, col, M) {
