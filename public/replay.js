@@ -32,18 +32,20 @@
     note(pts, why) { if (pts < 0 && why && S.running) this.events.push({ t: S.t, pts, why }); },
     advice(why) { const a = ADVICE.find(([re]) => re.test(why)); return a ? a[1] : ''; },
 
-    open(back) {
+    // o.last: only the last that many seconds (the instant replay during a shift)
+    open(back, o) {
       if (!this.frames.length) return;
-      const f0 = this.frames[0].t, f1 = this.frames[this.frames.length - 1].t, ev = this.events;
+      o = o || {};
+      const f1 = this.frames[this.frames.length - 1].t, f0 = o.last ? Math.max(this.frames[0].t, f1 - o.last) : this.frames[0].t, ev = this.events.filter(e => e.t >= f0);
       const tm = t => { const s = Math.max(0, Math.round(t)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
       const lost = ev.reduce((n, e) => n + e.pts, 0);
       overlay(`<div class="modal rp" role="dialog" aria-labelledby="rpTitle">
-        <div class="hero"><div><div class="wm">REPLAY AND DEBRIEF</div><h1 id="rpTitle">${ev.length ? `${ev.length} moment${ev.length > 1 ? 's' : ''} to look at.` : 'A clean shift.'}</h1><p>${ev.length ? `They cost ${Math.abs(lost).toLocaleString()} points. Click one to watch it happen.` : 'Nothing cost points. Watch it back anyway.'}</p></div></div>
+        <div class="hero"><div><div class="wm">${o.last ? 'INSTANT REPLAY' : 'REPLAY AND DEBRIEF'}</div><h1 id="rpTitle">${o.last ? `The last ${Math.round((f1 - f0) / 60) || 1} minute${f1 - f0 > 90 ? 's' : ''}.` : ''}${o.last ? '' : ev.length ? `${ev.length} moment${ev.length > 1 ? 's' : ''} to look at.` : 'A clean shift.'}</h1><p>${ev.length ? `They cost ${Math.abs(lost).toLocaleString()} points. Click one to watch it happen.` : 'Nothing cost points. Watch it back anyway.'}</p></div></div>
         <div class="rpw"><canvas id="rpCv" width="640" height="420"></canvas>
           <div class="rpd">${ev.length ? ev.map((e, i) => `<button class="rpe" data-i="${i}"><b>${tm(e.t)}</b><span>${esc(e.why)}</span><em>${e.pts}</em>${this.advice(e.why) ? `<i>${esc(this.advice(e.why))}</i>` : ''}</button>`).join('') : '<p class="sm">No penalties, no alerts.</p>'}</div></div>
-        <div class="rpc"><button class="cbtn" id="rpPlay">Pause</button><select id="rpSpd" class="cbtn">${[1, 4, 8, 16, 32].map(v => `<option value="${v}"${v === 8 ? ' selected' : ''}>${v}×</option>`).join('')}</select>
+        <div class="rpc"><button class="cbtn" id="rpPlay">Pause</button><select id="rpSpd" class="cbtn">${[1, 4, 8, 16, 32].map(v => `<option value="${v}"${v === (o.last ? 4 : 8) ? ' selected' : ''}>${v}×</option>`).join('')}</select>
           <div class="rptl"><input type="range" id="rpT" min="${f0}" max="${f1}" step="1" value="${f0}">${ev.map(e => `<i style="left:${((e.t - f0) / Math.max(1, f1 - f0) * 100).toFixed(2)}%"></i>`).join('')}</div><span id="rpClock" class="rpk">${tm(f0)}</span></div>
-        <div class="foot"><button class="cbtn" id="rpBack">Back</button><span></span></div>
+        <div class="foot"><button class="cbtn" id="rpBack">${o.last ? 'Back to the shift' : 'Back'}</button><span></span></div>
       </div>`);
       const cv = document.querySelector('#rpCv'), c = cv.getContext('2d'), sl = document.querySelector('#rpT');
       let t = f0, play = true, last = performance.now(), raf = 0;

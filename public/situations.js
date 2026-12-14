@@ -47,6 +47,9 @@
     sit_ra: { pos: 'APP', label: 'TCAS RA', active: false, by: ['ack', '*'] },
     sit_efc: { pos: 'APP', label: 'Holding: EFC passed', active: true, by: ['efc', 'hdg', 'direct', 'ils', 'visual', 'hold', 'approve', 'alt'] },
     sit_racl: { pos: 'APP', label: 'Clear of conflict', active: false, by: ['ack', 'hdg', 'alt', 'direct', '*'] },
+    sit_lower: { pos: 'APP', label: 'Pilot request: lower', active: true, by: ['alt', 'unable', 'approve', 'ils', 'visual'] },
+    sit_emgupd: { pos: 'APP', label: 'Emergency update', active: true, by: ['*'] },
+    sit_emgupdt: { pos: 'TWR', label: 'Emergency update', active: true, by: ['*'] },
   };
   for (const k in REQS) REQ[k] = { pos: REQS[k].pos, label: REQS[k].label, active: REQS[k].active };
   const LBL = { deviate: 'deviation approved', notyou: 'not for you', devno: 'deviation not approved', approve: 'request approved', hold: 'hold', efc: 'expect further clearance', souls: 'souls and fuel', assist: 'assistance', services: 'emergency services', vsq: 'verify squawk', green: 'light gun: steady green', visual: 'visual approach', exped: 'expedite', unable: 'unable', intent: 'say intentions' };
@@ -139,6 +142,55 @@
   }
   const sys = (t, k) => UI.log('SYS', t, k || 'alert');
   function credit(pts, why) { award(pts, why); S.stats.sitDone = (S.stats.sitDone || 0) + 1; }
+
+  // a step down for a crew that asked for lower: 4000 ft, not below the approach altitude or the terrain
+  const lowerFor = ac => Math.max(Math.round((ac.alt - 4000) / 1000) * 1000, 5000, window.Proc && Proc.mvaAlong ? Math.ceil(Proc.mvaAlong(ac.x, ac.y, ac.x, ac.y) / 1000) * 1000 : 0);
+
+  /* ---------- emergencies that develop ----------
+     A mayday isn't one call. The crew works the problem and tells you how it's going: a fire goes out or it
+     doesn't, smoke clears or gets worse, the fuel runs down, a sick passenger gets worse while you delay.
+     How quickly they get the approach decides which way some of them go. */
+  const emgKind = e => /fire/.test(e.t) ? 'fire' : /smoke/.test(e.t) ? 'smoke' : /medical|sick/.test(e.t + e.say) ? 'med' : /fuel/.test(e.t) ? 'fuel' : /hydraulic|gear|flap/.test(e.t) ? 'hyd' : /engine|bird/.test(e.t) ? 'eng' : /pressur/.test(e.t) ? 'press' : 'other';
+  function emgSay(ac, text, brief) { // an update: the open call if the frequency is free, else just said
+    if (!staffed(ac.freq) || !['APP', 'TWR'].includes(ac.freq)) { sys(`${ac.cs}: ${text}`, 'tip'); return; }
+    if (!ac.request) raise(ac, ac.freq === 'TWR' ? 'sit_emgupdt' : 'sit_emgupd', `${ac.cs}, ${text}`, `${ac.cs}, did you copy our update?`, brief);
+    else pilotSay(ac, `${ac.cs}, ${text}`);
+    ac.sitText = brief;
+  }
+  function escalate(ac, why) {
+    if (!ac.emg.pan) return;
+    ac.emg.pan = false; ac.emg.t = ac.emg.t.replace(/ \(urgency\)/, ''); ac.squawk = '7700'; Radio.alert('emg');
+    sys(`⚠ ${ac.cs} upgrades its PAN to a MAYDAY: ${why}.`);
+    award(-80, `${ac.cs}'s situation got worse while it waited`);
+  }
+  function emgStep(ac, now) {
+    const e = ac.emg; if (!e.since) { e.since = now; e.stage = 0; e.kind = emgKind(e); }
+    const t = now - e.since, onApp = ac.loc || ac.ils || ac.visual, R = arrRwyName(), k = e.kind;
+    const next = (st, at, fn) => { if (e.stage === st && t >= at) { e.stage = st + 1; fn(); return true; } return false; };
+    if (k === 'fuel') { // the minutes really run down; "souls and fuel" tells the truth
+      if (e.fuel0 == null) e.fuel0 = rint(14, 24);
+      const left = Math.max(1, Math.round(e.fuel0 - t / 60)); ac.crew = ac.crew || {}; ac.crew.fuel = `${left} minutes of fuel`;
+      next(0, 150, () => emgSay(ac, `update, we're down to ${left} minutes of fuel.`, `has ${left} minutes of fuel left`));
+      if (left <= 6 && e.stage === 1) { e.stage = 2; e.noGa = true; emgSay(ac, `${left} minutes of fuel remaining, we are committed to this approach, we will not be able to go around.`, 'is committed to land: not enough fuel to go around'); }
+      return;
+    }
+    if (k === 'eng') {
+      next(0, 80, () => emgSay(ac, `we'd like a long final, about 12 miles, and the full length of runway ${R}.`, 'asked for a long final and the full runway on one engine'));
+      next(1, 360, () => { if (onApp) return; escalate(ac, 'vibration on the remaining engine'); emgSay(ac, `we now have vibration on the remaining engine, we need to land as soon as possible.`, 'has vibration on its remaining engine and must land now'); });
+    } else if (k === 'fire') {
+      next(0, 60, () => { if (Math.random() < 0.55) { e.out = true; emgSay(ac, `the fire is out, we'll take the approach in about five minutes, fire services to meet us please.`, 'reports the fire is out'); } else emgSay(ac, `fire warning is still on after both bottles, we need to land immediately.`, 'still has a fire warning and must land immediately'); });
+      next(1, 300, () => { if (e.out || onGround(ac)) return; e.stop = 'we are stopping on the runway to evacuate, the fire warning is still on'; emgSay(ac, `fire still indicating, we will evacuate on the runway after landing.`, 'will evacuate on the runway after landing'); });
+    } else if (k === 'smoke') {
+      next(0, 90, () => { if (onApp) { emgSay(ac, `the smoke is clearing, we'd still like the fire services to look at us after landing.`, 'reports the smoke is clearing'); } else { e.stop = 'we are stopping on the runway to evacuate, request the fire services'; emgSay(ac, `the smoke is getting thicker, we will be evacuating on the runway after landing.`, 'has thickening smoke and will evacuate on the runway'); } });
+    } else if (k === 'med') {
+      next(0, 120, () => emgSay(ac, `update on our passenger, the condition is getting worse, request paramedics to meet us at the ${standWord()}.`, 'says its sick passenger is getting worse'));
+      next(1, 480, () => { if (onApp || !e.pan) return; escalate(ac, 'the passenger has stopped breathing'); emgSay(ac, `mayday, mayday, mayday, the passenger has stopped breathing, crew doing CPR, we need to land immediately.`, 'upgraded to a mayday: the passenger stopped breathing'); });
+    } else if (k === 'hyd') {
+      next(0, 100, () => { if (e.stop) return; e.stop = 'no nosewheel steering, we are stopped on the runway and need a tow'; emgSay(ac, `we've lost the nosewheel steering, we will stop on the runway after landing and need a tow.`, 'will stop on the runway with no nosewheel steering'); });
+    } else if (k === 'press') {
+      next(0, 90, () => emgSay(ac, `the cabin altitude is holding, we'd like to stay at or below ten thousand feet.`, 'wants to stay at or below 10,000 ft for the cabin'));
+    }
+  }
 
   /* ---------- emergencies ---------- */
   function depEmergency(ac) {
@@ -448,7 +500,8 @@
       // no clock to it: quiet spells and busy patches, and a big event is followed by a longer breather
       const mean = { light: 480, medium: 360, heavy: 260 }[S.density] || 380;
       const gap = 90 + expRand(mean) * (c.major ? 1.6 : 1);
-      this.next = S.t + (ok ? (this.list ? rnd(150, 240) : gap) : 20);
+      const ek = window.Ctl ? Ctl.k('emg') : 1; // Settings → Gameplay: emergencies and situations
+      this.next = S.t + (ok ? (this.list ? rnd(150, 240) : ek ? gap / ek : Infinity) : 20);
     },
 
     // conditions checked once a second
@@ -490,6 +543,13 @@
           const a = ac.incursion.arr;
           if (a.phase === 'ga' && !ac.incursion.done) { ac.incursion.done = true; if (a.flags.atcGa) credit(200, `sent ${a.cs} around for the incursion`); }
         }
+        if (ac.emg && !ac.nordo && !onGround(ac) && ["arr", "ga"].includes(ac.phase)) inCtx(ac, () => emgStep(ac, now));
+        // crews ask for things on their own: a descent when they're still high and level close in
+        if (ac.kind === 'arr' && ac.phase === 'arr' && ac.freq === 'APP' && staffed('APP') && g && g.d < 35 && g.d > 14 && ac.alt > 9000 && Math.abs(ac.tgtAlt - ac.alt) < 200
+          && !ac.request && !ac.sit && !ac.emg && !ac.hold && !ac.flags.askedLower && Math.random() < 1 / 90) {
+          ac.flags.askedLower = true;
+          raise(ac, 'sit_lower', `${APT.tel} Approach, ${ac.cs}, request lower.`, `${ac.cs}, any lower for us?`, 'asked for lower', { want: 'lower' });
+        }
         if (this.armed.windshear && gusty() && ac.kind === 'arr' && ac.loc && ac.landClr && g && g.d < 1.4 && ac.alt < 700 && ac.alt > 250 && ac.freq === 'TWR') { delete this.armed.windshear; windshear(ac); continue; }
         if (this.armed.tyre && ac.kind === 'arr' && ac.phase === 'rollout' && !ac.stopOnRwy && ac.spd < 120) { delete this.armed.tyre; ac.stopOnRwy = pick(['we have a burst tyre, we are stopped on the runway', 'brake fire indication, we are stopping on the runway, request the fire services']); ac.sitText = 'is disabled on the runway after landing'; Sit.seen(ac); }
         // disabled on the runway after landing
@@ -525,7 +585,7 @@
         if (ac.nordo && !onGround(ac)) {
           const q = starPoint(ac);
           if (!ac.hold && !ac.ils && (ac.holding || dist(ac.x, ac.y, q.x, q.y) < 2.2)) {
-            const side = g.cross >= 0 ? 1 : -1;
+            const side = baseSide(ac, g);
             ac.ils = true; ac.vectored = true; ac.holding = false; ac.turnDir = null;
             ac.tgtHdg = norm360(course() - side * 30); ac.tgtAlt = 3000; ac.altAssigned = true;
           }
@@ -700,6 +760,7 @@
           if (rq === 'sit_hold') return this.apply(ac, { k: 'hold', fix: nearestFix(ac) }, isAir);
           if (rq === 'sit_visual') return this.apply(ac, { k: 'visual' }, isAir);
           if (rq === 'sit_direct' && ac.sit && ac.sit.want === 'direct') { ac.direct = ac.exitFix; ac.vectored = true; return R(`Direct ${ac.exitFix}`, ['sit_direct']); }
+          if (rq === 'sit_lower') { ac.tgtAlt = lowerFor(ac); ac.altAssigned = true; return R(`Descend and maintain ${fmtAlt(ac.tgtAlt)}`, ['sit_lower']); }
           if (rq === 'sit_direct') { ac.tgtAlt = Math.min(ac.tgtAlt + 4000, 13000); ac.clearedAlt = ac.tgtAlt; ac.altAssigned = true; return R(`Climb and maintain ${fmtAlt(ac.tgtAlt)}`, ['sit_direct']); }
           return R('Roger', rq ? [rq] : []);
         }
@@ -754,7 +815,7 @@
         }
         case 'notyou': { const had = ac.flags.askedFor; ac.flags.askedFor = null; if (had) credit(20, 'callsign confusion cleared up'); return R('Roger'); }
         case 'exped': if (!isAir) return R('Expediting'); ac.exped = true; return R('Expediting');
-        case 'unable': return R('Roger', ['sit_visual', 'sit_direct', 'sit_wx'].includes(rq) ? [rq] : []);
+        case 'unable': return R('Roger', ['sit_visual', 'sit_direct', 'sit_wx', 'sit_lower'].includes(rq) ? [rq] : []);
         case 'intent': {
           const it = ac.nordo ? '' : ac.emg ? `we'd like to land runway ${arrRwyName()} as soon as possible` : ac.rto ? 'we need to get off the runway and back to a stand' : ac.sitStop ? 'we need a tow' : ac.kind === 'arr' ? `landing runway ${arrRwyName()}` : `continuing to ${ac.dest ? ac.dest.name : 'destination'}`;
           return R(cap(it));
@@ -886,6 +947,8 @@
           case 'sit_tow': return S2(rq, `${cs}, roger, hold position, a tug is on the way`, `${cs}, roger, a tug is on the way`, 'Send a tug, and route the traffic behind it another way.');
           case 'sit_return': { const g = GATES.find(x => x.n === ac.gate); const p = g ? findPath(ac.node, g.node, null) : null; return S2(rq, `${cs}, taxi to ${standWord()} ${ac.gate} via ${p ? routeNames(ac.node, p).join(', ') : nearName(ac.node)}`, `${cs}, taxi to ${standWord()} ▢number via ▢taxiways`, 'Find them a stand and a route back.'); }
           case 'sit_visual': return S2(rq, `${cs}, cleared visual approach runway ${arrRwyName()}`, `${cs}, cleared visual approach runway ▢runway`, 'They have the field in sight, so they can find their own way to final. Only clear it if it fits your sequence (7110.65 §7-4).');
+          case 'sit_lower': return S2(rq, `${cs}, descend and maintain ${fmtAlt(lowerFor(ac))}`, `${cs}, descend and maintain ▢altitude`, 'They want to start down for a smooth descent: give them lower if nobody is below them.');
+          case 'sit_emgupd': case 'sit_emgupdt': return S2(rq, `${cs}, roger${ac.emg && !ac.flags.services ? ', the emergency services are standing by' : ''}`, `${cs}, roger`, 'Acknowledge the update, then act on it: a longer final, priority, the fire services, an ambulance at the stand.');
           case 'sit_direct': return ac.sit && ac.sit.want === 'higher' ? S2(rq, `${cs}, climb and maintain ${fmtAlt(Math.min(ac.tgtAlt + 4000, 13000))}`, `${cs}, climb and maintain ▢altitude`, 'Give them higher if nobody is above them.') : S2(rq, `${cs}, proceed direct ${ac.exitFix}`, `${cs}, proceed direct ▢fix`, 'A shortcut saves them fuel: approve it if it does not cut across your arrivals.');
           case 'sit_racl': return S2(rq, `${cs}, roger`, `${cs}, roger`, 'The RA is over: they go back to their last clearance. Check the separation again.');
         }

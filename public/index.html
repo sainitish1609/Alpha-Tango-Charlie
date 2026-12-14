@@ -462,6 +462,28 @@ body.quiet .score{display:none}
 #strips .paper .mk i.r{color:#B3261E}
 #strips .strip.lift{position:fixed;z-index:60;cursor:grabbing;box-shadow:0 12px 26px rgba(0,0,0,.6);transform:rotate(-.5deg) scale(1.015);pointer-events:none}
 #strips .strip-ph{border:1px dashed #4A515B;border-radius:3px;background:rgba(255,255,255,.03)}
+/* the strips you write on: the editor under the selected strip, flags and notes */
+#strips .gl.over{box-shadow:inset 0 0 0 1px var(--acc)}
+#strips .grp.mini .gl{min-height:10px;padding:2px 6px}
+#strips .strip::after{content:'';position:absolute;right:3px;top:4px;bottom:4px;width:9px;border-radius:1px;background:transparent}
+#strips .strip.fl-pri::after{background:#F2A900}#strips .strip.fl-emg::after{background:#E0352B}#strips .strip.fl-hold::after{background:#2D7BE0}
+#strips .strip.late .paper{box-shadow:0 0 0 2px #E08A00,0 1px 2px rgba(0,0,0,.55)}
+#strips .paper .nt{font-family:var(--hand);font-size:13px;line-height:14px;color:#1F3B87;font-stretch:100%}
+#strips .strip.sel [data-ef]{cursor:text;text-decoration:underline dotted rgba(31,59,135,.45)}
+#strips .sted{margin:-2px 16px 5px 7px;padding:8px;background:#1C2026;border:1px solid #2E343C;border-top:0;border-radius:0 0 4px 4px;display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--text2)}
+#strips .sted .sef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#strips .sted label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+#strips .sted label i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint)}
+#strips .sted input{height:30px;min-width:0;padding:0 7px;border-radius:4px;border:1px solid var(--rule2);background:#0E1116;color:var(--text);font-family:var(--mono);font-size:13.5px;text-transform:none;letter-spacing:0}
+#strips .sted input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+#strips .sted .sen input{font-family:var(--sans)}
+#strips .sted .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#strips .sted .cbtn{height:28px;padding:0 9px;font-size:12px}
+#strips .sted .cbtn.on{background:#24364F;color:var(--text);border-color:var(--acc)}
+#strips .sted .cbtn.f-pri.on{border-color:#F2A900}#strips .sted .cbtn.f-emg.on{border-color:#E0352B}#strips .sted .cbtn.f-hold.on{border-color:#2D7BE0}
+#strips .sted .cbtn.pass{margin-left:auto}#strips .sted .cbtn.pass.due{border-color:#E08A00;color:#FFC266}
+#strips .sted .semsg{color:var(--warn)}#strips .sted .semsg:empty{display:none}
+@container (max-width:330px){#strips .sted .sef{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:400px){#strips .paper{grid-template-columns:82px 44px 0 minmax(0,1fr) 62px}#strips .paper .c3{padding:0;border:0}#strips .paper .c1 b{font-size:13px}}
 @container (max-width:250px){#strips .paper{grid-template-columns:78px 0 0 minmax(0,1fr) 52px}#strips .paper .c2{padding:0;border:0}}
 
@@ -490,6 +512,16 @@ body.quiet .score{display:none}
 #mpHud span{padding:1px 6px;border-radius:4px;border:1px solid var(--rule2);color:var(--faint)}#mpHud span.me{color:var(--tx);border-color:var(--tx)}#mpHud span.them{color:var(--ok);border-color:#2E7D52}#mpHud em{color:var(--warn);font-style:normal}
 @media (max-width:700px){.mpcols{grid-template-columns:1fr}}
 #rwyPanel{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:70;width:min(560px,94vw);background:rgba(10,15,22,.97);border:1px solid var(--rule2);border-radius:8px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;font-size:13px}
+#relPanel.cpanel{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:70;width:min(480px,94vw);background:rgba(10,15,22,.97);border:1px solid var(--rule2);border-radius:8px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.cpanel .rph{display:flex;justify-content:space-between;align-items:center}.cpanel .rph b{font-family:var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.cpanel .row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px}.cpanel .row span{color:var(--dim);font-size:12px}.cpanel .sp{flex:1}
+.cpanel .dim{color:var(--dim);font-size:12px;margin:2px 0}.cpanel .cbtn.on{border-color:var(--acc);color:var(--text)}
+#rtBar{position:absolute;z-index:3;display:flex;gap:3px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 20px);background:rgba(8,14,22,.88);border:1px solid var(--rule);border-radius:7px;padding:3px}
+#rtBar .cbtn{height:26px;padding:0 8px;font-size:11.5px}#rtBar .cbtn.on{border-color:var(--acc);color:var(--text);background:#1B2B43}
+#rtBar input{height:26px;width:84px;border-radius:5px;border:1px solid var(--acc);background:#0E1116;color:var(--text);font-family:var(--mono);font-size:12px;padding:0 6px;text-transform:uppercase}
+#rtBar .rth{font-size:11.5px;color:#7FE0FF;padding:0 6px}
+#relBtn.hot{border-color:#E08A00;color:#FFC266}
+#strips .relq{padding:4px 10px;font-size:11.5px;color:var(--text2);background:#1A1D21;border-bottom:1px solid #000}#strips .relq span{color:var(--dim);font-family:var(--mono)}
 #rwyPanel .rph{display:flex;justify-content:space-between;align-items:center}#rwyPanel .rph b{font-family:var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 #rwyPanel .rpr{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--rule);border-radius:6px}
 #rwyPanel .rpn{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}#rwyPanel .rpn b{font-family:var(--mono);font-size:17px;color:var(--text)}#rwyPanel .rpn span{color:var(--faint);font-family:var(--mono)}
@@ -912,7 +944,7 @@ function buildAirport(L) {
   for (const k in FIXES) delete FIXES[k];
   EDGES.length = 0; GATES.length = 0;
   ROT = d.brg - 90; DECL = L.decl || 0; HOFF = ROT - DECL; setRegion(L);
-  d.nodes.forEach(([x, y, k], i) => addNode('n' + i, x, y, k === 'N' || k === 'S' ? 'rwy' : k && k[0] === 'h' ? 'hold' : 'twy', k ? { rwy: k.replace('h', '') } : null));
+  d.nodes.forEach(([x, y, k], i) => addNode('n' + i, x, y, k && k[0] === 'h' ? 'hold' : k ? 'rwy' : 'twy', k ? { rwy: k.replace(/^h/, '') } : null));
   for (const [a, b, name, w, pave] of d.edges) { const rw = name[0] === '#'; const e = addEdge('n' + a, 'n' + b, rw ? 'RWY' : name, rw); e.w = w; e.pave = !!pave; if (rw) e.rid = name.slice(1); }
   nameTaxiways();
   TWNAMES = new Set(EDGES.map(e => e.name).filter(n => n && n !== 'RWY'));
@@ -939,22 +971,38 @@ function buildAirport(L) {
 // Runway roles. 'split': departures on the north runway, arrivals on the south. 'swap': the other way round.
 // 'N' / 'S': that runway alone does both, the other is closed. A single-runway airport is always mixed.
 const RWY_CFG = { split: ['N', 'S'], swap: ['S', 'N'], N: ['N', 'N'], S: ['S', 'S'] };
+//
+// Four at once (Atlanta, Dallas, Chicago in 'split'): two complexes side by side, each departing on its inner runway
+// (N, S) and landing on its outer one (N2, S2). Each flight belongs to one complex (ac.cx), picked from the side
+// its route is on. While the sim works on a flight, RCTX is that flight, and S.rwyDep / S.rwyArr / S.depEntry
+// answer for its complex, so every rule written for one pair of runways (spacing, crossings, clearances) applies
+// to each complex on its own. Arrivals off the outer runway cross the inner one to reach the terminal, as they
+// really do there. A closed runway puts its complex on its other runway for both until it reopens.
+let RCTX = null;
+const curCx = () => S.quad ? (RCTX && RCTX.cx) || 'N' : null;
+const sameCx = o => !S.quad || (o.cx || 'N') === curCx();
+const rwyOf = (o, kind) => S.quad ? S.cxMap[o.cx || 'N'][kind] : kind === 'dep' ? S._rwyDep : S._rwyArr;
+function inCtx(ac, fn) { const o = RCTX; RCTX = ac || o; try { return fn(); } finally { RCTX = o; } }
+const withAc = fn => function (ac, ...r) { if (!S.quad) return fn.call(this, ac, ...r); const o = RCTX; RCTX = ac && ac.cx ? ac : o; try { return fn.call(this, ac, ...r); } finally { RCTX = o; } };
+const rwyNames = kind => S.quad ? [...new Set(['N', 'S'].map(c => RWY[S.cxMap[c][kind]].names[S.flow]))].join('/') : (kind === 'dep' ? depRwyName() : arrRwyName());
 function applyRunways() {
   let cfg = RWY.S ? (S.rwyCfg || 'split') : 'N';
   if (!RWY_CFG[cfg]) cfg = 'split';
   [S.rwyDep, S.rwyArr] = RWY_CFG[cfg];
-  for (const k in RWY) RWY[k].closed = k !== S.rwyDep && k !== S.rwyArr;
+  S.quad = cfg === 'split' && !!(RWY.N2 && RWY.S2);
+  if (S.quad) S.cxMap = { N: { dep: 'N', arr: 'N2' }, S: { dep: 'S', arr: 'S2' } };
+  for (const k in RWY) RWY[k].closed = S.quad ? false : k !== S.rwyDep && k !== S.rwyArr;
   planGround();
 }
 const DEPR = () => RWY[S.rwyDep] || RWY.N, ARRR = () => RWY[S.rwyArr] || RWY.S || RWY.N;
 const mixedOps = () => S.rwyDep === S.rwyArr;
 
 // Which stands can reach which runway entries, with today's runways and taxi directions
-function reach(sources, backward) {
+function reach(sources, backward, through) {
   const seen = new Set(sources), q = sources.slice();
   while (q.length) {
     const u = q.pop();
-    if (NODES[u].kind === 'rwy' && !sources.includes(u)) continue;
+    if (NODES[u].kind === 'rwy' && !sources.includes(u) && !(through && through.has(NODES[u].rwy))) continue;
     for (const { to: v, e } of NODES[u].adj) {
       if (e.rwy || e.pave || seen.has(v)) continue;
       if (backward ? !edgeDirOk(e, v, u) : !edgeDirOk(e, u, v)) continue;
@@ -964,6 +1012,15 @@ function reach(sources, backward) {
   return seen;
 }
 function planGround() {
+  if (S.quad) { // each complex on its own; stands open if either complex can serve them
+    const ent = {}, back = {}, ok = { dep: new Set(), arr: new Set() };
+    for (const c of ['N', 'S']) inCtx({ cx: c }, () => { planGround1(true); ent[c] = S._depEntry; back[c] = S._depBack; GATES.forEach(g => { if (g.okDep) ok.dep.add(g.n); if (g.okArr) ok.arr.add(g.n); }); });
+    S.depEntries = ent; S.depBacks = back; GATES.forEach(g => { g.okDep = ok.dep.has(g.n); g.okArr = ok.arr.has(g.n); });
+    return;
+  }
+  planGround1(false);
+}
+function planGround1(quad) {
   // departures: the entry nearest the departure end that most stands can reach
   const D = DEPR(), endX = S.flow === 'W' ? D.x2 : D.x1;
   let best = null;
@@ -980,7 +1037,7 @@ function planGround() {
   // arrivals: exits that lead on to the stands
   const okArr = new Set();
   for (const e of ARRR().entries) {
-    const fwd = reach([e.tw], false), n = GATES.filter(g => fwd.has(g.node));
+    const fwd = reach([e.tw], false, quad ? new Set([S.rwyDep]) : null), n = GATES.filter(g => fwd.has(g.node)); // off the outer runway, across the inner one
     e.okArr = n.length >= GATES.length * 0.3;
     if (e.okArr) n.forEach(g => okArr.add(g.n));
   }
@@ -1074,9 +1131,9 @@ const rwySay = rid => RWY[rid] ? RWY[rid].names[S.flow] : '';
 // is it safe to cross now? Nobody on it, nobody rolling or lining up, nobody close in on final
 function crossSafe(rid) {
   if (runwayOccupied(rid)) return { ok: false, why: 'the runway is occupied' };
-  const roll = S.aircraft.find(o => o.kind === 'dep' && ['takeoff', 'lineup', 'lineup_move'].includes(o.phase));
-  if (roll && rid === S.rwyDep) return { ok: false, why: roll.cs + ' is departing' };
-  if (rid === S.rwyArr) { const fin = S.aircraft.find(o => o.kind === 'arr' && !onGround(o) && o.loc && locGeom(o.x, o.y).d < 4); if (fin) return { ok: false, why: fin.cs + ' is on short final' }; }
+  const roll = S.aircraft.find(o => o.kind === 'dep' && ['takeoff', 'lineup', 'lineup_move'].includes(o.phase) && rwyOf(o, 'dep') === rid);
+  if (roll) return { ok: false, why: roll.cs + ' is departing' };
+  const fin = S.aircraft.find(o => o.kind === 'arr' && !onGround(o) && o.loc && rwyOf(o, 'arr') === rid && inCtx(o, () => locGeom(o.x, o.y).d) < 4); if (fin) return { ok: false, why: fin.cs + ' is on short final' };
   return { ok: true };
 }
 function pathEdges(from, path) {
@@ -1105,6 +1162,9 @@ const S = {
 };
 function newStats() { return { deps: 0, arrs: 0, los: 0, ga: 0, incursions: 0, tx: 0, understood: 0, delay: 0, missedHandoffs: 0, emg: 0, rbErr: 0, rbCaught: 0, takeoffs: 0, landings: 0, ils: 0, emgLanded: 0, calls: {} }; }
 
+// the runway roles answer for the flight being worked on (see RCTX above)
+for (const [k, kind] of [['rwyDep', 'dep'], ['rwyArr', 'arr']]) { const v = S[k]; delete S[k]; S['_' + k] = v; Object.defineProperty(S, k, { get() { return this.quad ? this.cxMap[curCx()][kind] : this['_' + k]; }, set(x) { this['_' + k] = x; }, enumerable: true, configurable: true }); }
+for (const [k, many] of [['depEntry', 'depEntries'], ['depBack', 'depBacks']]) Object.defineProperty(S, k, { get() { return this.quad && this[many] ? this[many][curCx()] : this['_' + k]; }, set(x) { this['_' + k] = x; }, enumerable: true, configurable: true });
 const course = () => S.flow === 'W' ? 270 : 90;
 const depRwyName = () => DEPR().names[S.flow];
 const arrRwyName = () => ARRR().names[S.flow];
@@ -1179,6 +1239,14 @@ function seatAtGate(ac, g) {
   g.occ = ac.id; g.span = B; ac.gate = g.n;
 }
 
+// which side of a four-runway field a flight uses: the side its route is on; straight east or west, or with
+// that side already much busier, the other one (the way the real approach and departure controllers balance it)
+function pickCx(kind, y) {
+  const n = c => S.aircraft.filter(a => a.kind === kind && a.cx === c && (kind === 'arr' ? !onGround(a) : a.phase !== 'dep')).length;
+  const pref = y >= 0 ? 'N' : 'S', other = pref === 'N' ? 'S' : 'N';
+  if (Math.abs(y) < 5) return n('N') <= n('S') ? 'N' : 'S';
+  return n(pref) - n(other) >= 3 ? other : pref;
+}
 function spawnDeparture(preset) {
   const ac = baseAc('dep', preset); if (!ac) return null;
   const g = freeGate(ac); if (!g) return null;
@@ -1192,6 +1260,7 @@ function spawnDeparture(preset) {
   const D = LAYOUT.fixes.dep.map(f => f[0]), off = f => Math.abs(hdgDiff(brg(0, 0, FIXES[f].x, FIXES[f].y), city[2]));
   ac.exitFix = D.reduce((b, f) => off(f) < off(b) ? f : b, D[0]);
   ac.sid = ac.exitFix + (ac.exitFix.length === 5 ? '2' : ' 2');
+  ac.cx = pickCx('dep', FIXES[ac.exitFix].y); // the complex on the side it leaves by
   seatAtGate(ac, g); ac.node = g.node;
   const n = NODES[g.node]; ac.x = n.x; ac.y = n.y; ac.hdg = g.hdg;
   ac.phase = 'gate'; ac.freq = 'DEL'; ac.clearedAlt = (window.Proc && Proc.d && Proc.d.initAlt) || 5000; // the SID's initial climb (higher among mountains)
@@ -1202,8 +1271,8 @@ function spawnDeparture(preset) {
 }
 function spawnArrival(near, preset) {
   const ac = baseAc('arr', preset); if (!ac) return null;
-  const g = freeGate(ac); if (!g) return null;
-  seatAtGate(ac, g);
+  const g = freeGate(ac); if (!g) return null; // somewhere to park it, even if the player picks which
+  if (!(window.Ctl && Ctl.selfStand())) seatAtGate(ac, g); else ac.gate = null;
   let city;
   if (preset) { const ll = Live.ll, ol = AIRPORT_LL[preset.orig]; city = [preset.orig, cityName(preset.orig), norm360((preset.g ? preset.g.b : (ll && ol ? geo(ll, ol[0], ol[1]).b : rint(0, 359))) - ROT)]; if (preset.squawk) ac.squawk = preset.squawk; }
   else city = [ac.route.icao, ac.route.name, ac.route.brg];
@@ -1211,7 +1280,7 @@ function spawnArrival(near, preset) {
   // the arrival gate (holding stack) on the side the flight comes from
   const fx = LAYOUT.fixes.arr.map(f => f[0]), off = k => Math.abs(hdgDiff(brg(0, 0, FIXES[k].x, FIXES[k].y), city[2]));
   const f = FIXES[fx.reduce((b, k) => off(k) < off(b) ? k : b, fx[0])];
-  ac.star = f.name;
+  ac.star = f.name; ac.cx = pickCx('arr', f.y); // the complex on the side it arrives from
   const scale = near ? 0.6 : 1, fb = Math.atan2(f.x, f.y);
   ac.x = Math.sin(fb) * 36 * scale; ac.y = Math.cos(fb) * 36 * scale;
   S.arrCount = (S.arrCount || 0) + 1;
@@ -1229,16 +1298,25 @@ function spawnArrival(near, preset) {
   const q = starPoint(ac);
   ac.hdg = brg(ac.x, ac.y, q.x, q.y); ac.tgtHdg = ac.hdg;
   ac.phase = 'arr'; ac.freq = 'APP'; ac.aiNext = S.t + 30; // let the pilot check in before anyone vectors it
-  if (S.opt.emg && S.t >= S.nextEmg && !S.aircraft.some(a => a.emg)) { ac.emg = { ...pick(EMG) }; if (!ac.emg.pan) ac.squawk = '7700'; ac.sitText = (ac.emg.pan ? 'declared a PAN: ' : 'declared a mayday: ') + ac.emg.t; S.nextEmg = S.t + 900 + expRand(1500); }
+  // the Center controller next door is busy too: now and then a handoff comes late (it's already well inside your
+  // airspace before it calls), or early (still far out)
+  const ho = preset ? 0 : Math.random(), late = ho > 0.9, early = ho > 0.82 && !late;
+  if (early) { ac.x *= 1.25; ac.y *= 1.25; }
+  if (late) { ac.freq = 'CTR'; ac.lateHo = true; }
+  if (S.opt.emg && S.t >= S.nextEmg && !S.aircraft.some(a => a.emg)) { ac.emg = { ...pick(EMG) }; if (!ac.emg.pan) ac.squawk = '7700'; ac.sitText = (ac.emg.pan ? 'declared a PAN: ' : 'declared a mayday: ') + ac.emg.t; const ek = window.Ctl ? Ctl.k('emg') : 1; S.nextEmg = ek ? S.t + (900 + expRand(1500)) / ek : Infinity; }
   S.aircraft.push(ac);
-  schedule(rnd(1, 4), () => {
+  schedule(ac.lateHo ? rnd(45, 90) : rnd(1, 4), () => {
     if (!S.aircraft.includes(ac)) return;
+    if (ac.lateHo) { ac.freq = 'APP'; ac.lateHo = false; if (S.staffed.APP) UI.log('SYS', `${ac.cs} came over late from Center: it's already ${Math.round(dist(0, 0, ac.x, ac.y))} NM out at ${fmtAlt(ac.alt)}.`, 'tip'); }
     setRequest(ac, 'arr_checkin', true);
     if (ac.emg) { Radio.alert('emg'); UI.log('SYS', ac.emg.pan ? `${ac.cs} declares a PAN (${ac.emg.t}). Give it priority.` : `⚠ EMERGENCY: ${ac.cs} is squawking 7700 (${ac.emg.t}). Give it priority to the runway.`, 'alert'); if (window.Sit) Sit.seen(ac); }
   });
   return ac;
 }
-function starPoint(ac) { const side = locGeom(ac.x, ac.y).cross >= 0 ? 1 : -1; return finalPoint(18, side * 5); }
+// which side of the final an arrival joins from. With four runways each stream stays on its own outer side, so the
+// two never cut across each other's final
+const baseSide = (ac, g) => S.quad ? ((ac.cx || 'N') === 'N' ? 1 : -1) * (S.flow === 'W' ? 1 : -1) : (g || locGeom(ac.x, ac.y)).cross >= 0 ? 1 : -1;
+function starPoint(ac) { const side = baseSide(ac); return finalPoint(18, side * 5); }
 
 /* ---------- Requests & pilot calls ---------- */
 const REQ = {
@@ -1316,7 +1394,7 @@ function pilotCall(ac, type, reminder) {
       break;
     case 'landing': txt = `${facName(ac, 'TWR')}, ${cs}, ILS runway ${arrRwyName()}, ${Math.max(1, Math.round(locGeom(ac.x, ac.y).d))} mile final.`; break;
     case 'handoff_gnd': txt = `${facName(ac, 'TWR')}, ${cs}, clear of ${arrRwyName()} at ${ac.exitName}.`; break;
-    case 'taxi_in': txt = `${facName(ac, 'GND')}, ${cs}, clear of ${arrRwyName()} at ${ac.exitName}, taxi to ${standWord()} ${ac.gate}.`; break;
+    case 'taxi_in': txt = !ac.gate ? `${facName(ac, 'GND')}, ${cs}, clear of ${arrRwyName()} at ${ac.exitName}, no ${standWord()} assigned yet, request taxi.` : standBlocked(ac) ? `${facName(ac, 'GND')}, ${cs}, clear of ${arrRwyName()} at ${ac.exitName}. Company says ${standWord()} ${ac.gate} is still occupied, request another ${standWord()}.` : `${facName(ac, 'GND')}, ${cs}, clear of ${arrRwyName()} at ${ac.exitName}, taxi to ${standWord()} ${ac.gate}.`; break;
     case 'handoff_twr_arr': if (reminder) txt = `${facName(ac, 'APP')}, ${cs}, established ${arrRwyName()}, should we go to Tower?`; break;
     case 'handoff_ctr': if (reminder) txt = `${facName(ac, 'APP')}, ${cs}, any frequency change for us?`; break;
     case 'handoff_dep': if (reminder) txt = `${facName(ac, 'TWR')}, ${cs}, passing ${roundAlt(ac.alt)}, should we contact Departure?`; break;
@@ -1352,6 +1430,32 @@ function rankHtml() {
 const GROUND = new Set(['gate', 'pushing', 'taxi_wait', 'taxiing', 'holdshort', 'lineup_move', 'lineup', 'rollout', 'exiting', 'vacated', 'taxiing_in', 'parked']);
 const onGround = ac => GROUND.has(ac.phase) || (ac.phase === 'takeoff' && ac.alt <= 0);
 
+/* ---------- the people flying ----------
+   Every crew is a little different: how quickly they react to a call, how briskly they turn and climb.
+   pil(ac) is made once per flight. A heading, altitude or speed from the controller takes a few seconds
+   to start (reading it back, setting the autopilot): until then the aircraft keeps doing what it was. */
+function pil(ac) {
+  if (ac.pil) return ac.pil;
+  const heavy = ac.perf && ac.perf.heavy, regional = /^(DH8|AT7|CRJ|E1|E7|DHC)/.test(ac.type || '');
+  return ac.pil = { react: rnd(1.6, 4.2) + (heavy ? 0.8 : 0), turn: rnd(0.86, 1.08) * (regional ? 1.08 : 1), climb: rnd(0.8, 1.12) * (heavy ? 0.9 : regional ? 0.92 : 1), spool: rnd(2.5, 6) + (heavy ? 2 : 0) };
+}
+function lagCmd(ac, ai, field) {
+  if (!ai) (ac.said || (ac.said = {}))[field] = S.t; // when the player last gave this (the strip check compares the strip with it)
+  if (ai || onGround(ac)) return;
+  const L = ac.lag && S.t < ac.lag.until ? ac.lag : (ac.lag = { until: S.t + pil(ac).react * rnd(0.8, 1.3) });
+  if (field === 'hdg' && L.hdg == null) { L.hdg = ac.tgtHdg; L.dir = ac.turnDir; }
+  if (field === 'alt' && L.alt == null) L.alt = ac.tgtAlt;
+  if (field === 'spd' && L.spd == null) L.spd = ac.tgtSpd;
+}
+// engines spooling up, the tug hooking on, brakes off: a moment before a stopped aircraft moves
+const goAfter = (ac, a, b) => { if ((ac.spd || 0) < 1) ac.goAt = S.t + rnd(a, b) * (ac.perf && ac.perf.heavy ? 1.25 : 1); };
+// now and then a crew misses a call (busy cockpit, a blocked transmission) and asks for it again
+function missedCall(ac) {
+  if (ac.nordo || S.t - (ac.flags.missT || -999) < 120) return false;
+  const busy = (Channel.q || []).length > 1 ? 0.025 : 0, k = window.Ctl ? Ctl.k('mistakes') : 1; // Settings → Gameplay: pilot mistakes
+  if (Math.random() > (0.025 + busy) * k) return false;
+  ac.flags.missT = S.t; return true;
+}
 function stepAircraft(ac, dt) {
   // trail for radar
   ac.trailT += dt;
@@ -1359,8 +1463,9 @@ function stepAircraft(ac, dt) {
   if (window.Sit && Sit.stepAc(ac, dt)) return;
   if (window.Proc) Proc.stepAc(ac, dt);
   if (window.Gops) Gops.step(ac);
+  if (ac.goAt && S.t < ac.goAt && ['pushing', 'taxiing', 'taxiing_in', 'takeoff'].includes(ac.phase)) { ac.spd = 0; return; }
   switch (ac.phase) {
-    case 'pushing': moveAlongPath(ac, dt, 5, true); break;
+    case 'pushing': moveAlongPath(ac, dt, ac.pushKt || 5, true); break;
     case 'taxiing': case 'taxiing_in': case 'lineup_move': case 'exiting': moveAlongPath(ac, dt, ac.phase === 'exiting' ? 25 : 18, false); break;
     case 'takeoff': stepTakeoff(ac, dt); break;
     case 'rollout': stepRollout(ac, dt); break;
@@ -1597,6 +1702,7 @@ function moveAlongPath(ac, dt, kts, backwards) {
       return;
     }
   }
+  if (!backwards && window.Ctl && Ctl.barHold(ac)) return; // a red stop bar ahead (when the player works the bars)
   const n = NODES[ac.path[0]];
   const d = dist(ac.x, ac.y, n.x, n.y);
   // speed like a heavy aircraft: it gets going slowly, brakes harder, slows for turns and for the stop at the end
@@ -1647,7 +1753,7 @@ function arrivedAtNode(ac) {
     ac.phase = 'lineup'; ac.hdg = course();
     if (ac.toClr) startRoll(ac);
   } else if (ph === 'exiting') {
-    ac.phase = 'vacated';
+    ac.phase = 'vacated'; standConflict(ac);
     schedule(rnd(2, 4), () => {
       if (!S.aircraft.includes(ac) || ac.phase !== 'vacated') return;
       if (ac.freq === 'TWR') setRequest(ac, 'handoff_gnd', true);
@@ -1669,7 +1775,7 @@ function beginLineup(ac, alsoTakeoff) {
   const e = ac.depEntry || S.depEntry, i = e.path.indexOf(e.hs);
   ac.path = e.path.slice(0, i).reverse().concat(e === S.depEntry ? S.depBack || [] : []); ac.phase = 'lineup_move'; ac.toClr = !!alsoTakeoff;
 }
-function startRoll(ac) { Radio.roar(); S.lastDep = { t: S.t, heavy: ac.perf.heavy, cs: ac.cs }; ac.phase = 'takeoff'; ac.spd = Math.max(ac.spd, 0); ac.hdg = course(); ac.request = null; }
+function startRoll(ac) { if (!ac.flags.rolled) { ac.flags.rolled = true; ac.goAt = S.t + pil(ac).spool; } Radio.roar(); S.lastDep = { t: S.t, heavy: ac.perf.heavy, cs: ac.cs, cx: curCx() }; ac.phase = 'takeoff'; ac.spd = Math.max(ac.spd, 0); ac.hdg = course(); ac.request = null; }
 
 function stepTakeoff(ac, dt) {
   const r = ac.hdg * Math.PI / 180;
@@ -1747,21 +1853,23 @@ function stepAir(ac, dt) {
     if (ac.alt > 2500 && !ac.flags.gaCalled) { ac.flags.gaCalled = true; }
   }
   // --- heading ---
-  const rate = (ac.perf.heavy ? 2.5 : 3) * dt;
-  let dh = hdgDiff(ac.hdg, ac.tgtHdg);
-  if (ac.turnDir === 'L' && dh > 0 && Math.abs(dh) > 2) dh = dh - 360;
-  if (ac.turnDir === 'R' && dh < 0 && Math.abs(dh) > 2) dh = dh + 360;
-  if (Math.abs(dh) <= rate) { ac.hdg = norm360(ac.tgtHdg); if (!ac.holding) ac.turnDir = null; }
+  const L = ac.lag && S.t < ac.lag.until ? ac.lag : null, P = pil(ac); // still reacting to the last call: the old targets
+  const tH = L && L.hdg != null ? L.hdg : ac.tgtHdg, tD = L && L.hdg != null ? L.dir : ac.turnDir;
+  const rate = (ac.perf.heavy ? 2.5 : 3) * P.turn * dt;
+  let dh = hdgDiff(ac.hdg, tH);
+  if (tD === 'L' && dh > 0 && Math.abs(dh) > 2) dh = dh - 360;
+  if (tD === 'R' && dh < 0 && Math.abs(dh) > 2) dh = dh + 360;
+  if (Math.abs(dh) <= rate) { ac.hdg = norm360(tH); if (!ac.holding && !(L && L.hdg != null)) ac.turnDir = null; }
   else ac.hdg = norm360(ac.hdg + Math.sign(dh) * rate);
   // --- altitude ---
   if (!ac.gs) {
-    const climb = (ac.alt < 10000 ? 2600 : 2000) / 60, desc = 1900 / 60;
-    const da = ac.tgtAlt - ac.alt;
+    const climb = (ac.alt < 10000 ? 2600 : 2000) / 60 * P.climb, desc = 1900 / 60 * (0.9 + P.climb * 0.1);
+    const da = (L && L.alt != null ? L.alt : ac.tgtAlt) - ac.alt;
     ac.vs = da > 0 ? Math.min(da / dt, climb) : Math.max(da / dt, -desc);
     ac.alt += ac.vs * dt;
   }
   // --- speed ---
-  let ts = ac.tgtSpd;
+  let ts = L && L.spd != null ? L.spd : ac.tgtSpd;
   if (ac.alt < 10000) ts = Math.min(ts, 250);
   ts = Math.max(ts, ac.perf.vapp);
   const ds = ts - ac.spd;
@@ -1820,7 +1928,7 @@ function approachLogic(ac, dt) {
     if (ac.freq === 'APP' && g.d < 5 && !ac.flags.twrLate) { ac.flags.twrLate = true; S.stats.missedHandoffs++; award(-25, `${ac.cs}: late handoff to Tower`); pilotCall(ac, 'handoff_twr_arr', true); }
     // stability / landing
     const mayday = ac.emg && !ac.emg.pan; // a crew in distress lands; the rules bend for them
-    if (g.d < 3.5 && ac.alt > gsAlt + (mayday ? 1500 : 700)) return goAround(ac, 'unstable approach — too high');
+    if (g.d < 3.5 && ac.alt > gsAlt + (mayday ? 1500 : 700) && !(ac.emg && ac.emg.noGa)) return goAround(ac, 'unstable approach — too high');
     // like a real crew: no clearance yet on short final, they ask for it before they give up on the approach
     if (g.d < 2.2 && !ac.landClr && !ac.flags.askedLand && ac.freq === 'TWR') { ac.flags.askedLand = true; setRequest(ac, 'landing', false); pilotSay(ac, `${facName(ac, 'TWR')}, ${ac.cs}, short final ${arrRwyName()}, request landing clearance${mayday ? ', mayday' : ''}.`, { brain: { task: 'call', must_say: `short final ${arrRwyName()}, request landing clearance`, reminder: true } }); }
     if (g.d < 0.6 && !ac.landClr && mayday && !runwayOccupied(S.rwyArr, ac) && !(window.Sit && Sit.closed(S.rwyArr))) {
@@ -1895,6 +2003,16 @@ function project(a, s) { const r = a.hdg * Math.PI / 180; return { x: a.x + Math
 
 /* ---------- Main tick ---------- */
 const SPAWN_INT = { light: [300, 330], medium: [180, 200], heavy: [110, 120] };
+// Small things that make a shift feel real
+// The stand isn't always free when you get there: the previous flight is late off it, or a tug is parked on it.
+// The crew asks for another; give one (“taxi to stand 14 via …”) or have them wait. It clears in a few minutes.
+function standConflict(ac) {
+  const g = GATES.find(x => x.n === ac.gate); if (!g || g.occ !== ac.id || ac.emg || Math.random() > 0.07) return;
+  g.occ = 'blk'; ac.flags.standBlk = g.n; schedule(rnd(240, 480), () => { if (g.occ === 'blk') g.occ = null; });
+}
+const standBlocked = ac => { const g = GATES.find(x => x.n === ac.gate); return !!(g && g.occ === 'blk'); };
+// wake category for departures and pushback (the radar tools check the spacing on final)
+const wakeCat = ac => /^A38/.test(ac.type || '') ? 'J' : ac.perf && ac.perf.heavy ? 'H' : 'M';
 function simStep(dt) {
   S.t += dt;
   // events
@@ -1906,6 +2024,7 @@ function simStep(dt) {
   if (window.Replay) Replay.step();
   if (window.Gops) Gops.tick();
   if (window.RC) RC.step(dt);
+  if (window.Ctl) Ctl.step(dt);
   if (window.Env) Env.step();
   // spawning
   const cap = { light: 8, medium: 12, heavy: 16 }[S.density];
@@ -2206,6 +2325,10 @@ function applyCmd(ac, c, ai) {
   const U = why => ({ ok: false, why });
   const Q = what => U(`confirm ${what}? ${cap(whereWe(ac))}`); // query it, never guess what was meant
   const pre = window.Sit ? Sit.before(ac, c) : undefined; if (pre !== undefined) return pre;
+  if (S.quad && c.rwy) { // the controller picked the other complex's runway: the flight moves over to it
+    const to = ['N', 'S'].find(x => x !== (ac.cx || 'N') && RWY[S.cxMap[x][ac.kind === 'dep' ? 'dep' : 'arr']].names[S.flow] === c.rwy);
+    if (to && (ac.kind === 'dep' ? ['gate', 'taxi_wait', 'pushing'].includes(ac.phase) && ['taxi'].includes(c.k) : !onGround(ac) && !ac.loc && ['ils', 'land', 'visual'].includes(c.k))) ac.cx = to;
+  }
   switch (c.k) {
     case 'clr': {
       if (ac.kind !== 'dep' || ac.phase !== 'gate') return ac.cleared ? U('we already have our clearance') : Q('an IFR clearance for us');
@@ -2220,7 +2343,8 @@ function applyCmd(ac, c, ai) {
       if (ac.phase !== 'gate') return Q('push back');
       if (!ac.cleared) return U('we still need our IFR clearance');
       const g = GATES.find(g => g.n === ac.gate);
-      ac.path = [g.lead]; ac.phase = 'pushing'; ac.request = null; ac.held = false;
+      ac.path = [g.lead]; ac.phase = 'pushing'; ac.request = null; ac.held = false; goAfter(ac, 8, 20); // the tug hooks on
+      ac.pushKt = (wakeCat(ac) !== 'M' ? 3.2 : /^(DH8|AT7|CRJ|E1|E7|DHC)/.test(ac.type || '') ? 5.5 : 4.3) * rnd(0.9, 1.1); // a widebody is pushed slowly
       return R(`Push back approved`, ['push']);
     }
     case 'taxi': {
@@ -2241,7 +2365,7 @@ function applyCmd(ac, c, ai) {
         if (!plan) { plan = taxiPlan(ac, ac.node, target, null, false, c.cross); note = 'route'; }
         if (!plan) return U('unable, no route');
         const path = plan.path;
-        ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing'; ac.held = false; ac.request = null; ac.depEntry = entry === S.depEntry ? null : entry; if (window.Gops) Gops.maybeLost(ac);
+        goAfter(ac, 3, 8); ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing'; ac.held = false; ac.request = null; ac.depEntry = entry === S.depEntry ? null : entry; if (window.Gops) Gops.maybeLost(ac);
         const done = c.cross ? clearCrossings(ac, plan.xs, c.cross) : [];
         if (c.cross && !done.length) note = note || 'nocross';
         const via = known && note !== 'route' ? known.join(', ') : routeNames(ac.node, path).join(', ');
@@ -2252,16 +2376,19 @@ function applyCmd(ac, c, ai) {
           const g = GATES.find(g => g.n === c.gate);
           if (!g) return U(`there's no ${standWord()} ${c.gate}`);
           if (g.occ && g.occ !== ac.id) return U(`${standWord()} ${c.gate} is occupied`);
+          if (ac.flags.standBlk) { award(15, `Another ${standWord()} for ${ac.cs}`); ac.flags.standBlk = null; }
           GATES.forEach(x => { if (x.occ === ac.id) x.occ = null; }); seatAtGate(ac, g);
         }
         const g = GATES.find(g => g.n === ac.gate);
+        if (!g) return U(`which ${standWord()} for us?`);
+        if (g && g.occ === 'blk') return U(`our ${standWord()} ${ac.gate} is still occupied, we need another ${standWord()}`);
         const known = c.via ? c.via.filter(v => TWNAMES.has(v)) : null;
         if (c.via && !known.length) return U(`say again the route, we don't have taxiway ${c.via.map(sayTwy).join(', ')}`);
         const allowed = known ? new Set(known) : null;
         const plan = taxiPlan(ac, ac.node, g.node, allowed, false, c.cross) || (allowed && taxiPlan(ac, ac.node, g.node, allowed, true, c.cross)) || taxiPlan(ac, ac.node, g.node, null, false, c.cross);
         if (!plan) return U('unable, no route');
         const path = plan.path;
-        ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing_in'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
+        goAfter(ac, 2, 6); ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing_in'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
         const done = c.cross ? clearCrossings(ac, plan.xs, c.cross) : [];
         const via = known ? known.join(', ') : routeNames(ac.node, path).join(', ');
         return R(`Taxi to ${standWord()} ${ac.gate} via ${via}${xsSay(plan.xs, done)}${c.cross && !done.length ? `. And we don't cross runway ${c.cross.join(' or ')} on this route` : ''}`, ['taxi_in']);
@@ -2281,7 +2408,7 @@ function applyCmd(ac, c, ai) {
       if (!xs.length) return Q('cross');
       const done = clearCrossings(ac, xs, want || [rwySay(xs[0].rid)]);
       if (!done.length) return U(`we need to cross ${rwySay(xs[0].rid)}`);
-      ac.held = false;
+      ac.held = false; goAfter(ac, 2, 5);
       return R(`Cross runway ${done.join(' and ')}`, ['cross']);
     }
     case 'vacate': {
@@ -2320,11 +2447,13 @@ function applyCmd(ac, c, ai) {
       ac.held = false; // cleared for takeoff supersedes an earlier "hold position"
       const DR = DEPR();
       const other = S.aircraft.find(o => o !== ac && Math.abs(o.y - DR.y) < 0.03 && o.x >= DR.x1 - 0.05 && o.x <= DR.x2 + 0.05 && ((o.phase === 'takeoff' && o.alt <= 0) || ['lineup', 'lineup_move', 'rollout', 'exiting'].includes(o.phase) && !(o.phase === 'exiting' && Math.abs(o.y - DR.y) > 0.02)));
-      const shortFinal = mixedOps() && !other && S.aircraft.find(o => o.kind === 'arr' && o.loc && !onGround(o) && locGeom(o.x, o.y).d < 2);
+      const shortFinal = mixedOps() && !other && S.aircraft.find(o => sameCx(o) && o.kind === 'arr' && o.loc && !onGround(o) && locGeom(o.x, o.y).d < 2);
       if (shortFinal) UI.log('SYS', `⚠ ${shortFinal.cs} is on short final for the same runway. Departures go before an arrival is inside about 3 NM, or after it has vacated.`, 'alert');
       if (other) { S.stats.incursions++; award(-300, `Runway conflict: ${other.cs} is on ${depRwyName()}`); UI.log('SYS', `⚠ RUNWAY CONFLICT — ${ac.cs} cleared while ${other.cs} is on the runway`, 'alert'); }
-      const lastDep = S.aircraft.filter(o => o !== ac && o.kind === 'dep' && (o.phase === 'climb' || o.phase === 'dep') && o.alt < 2500 && dist(o.x, o.y, ac.x, ac.y) < 2.5);
+      const lastDep = S.aircraft.filter(o => o !== ac && sameCx(o) && o.kind === 'dep' && (o.phase === 'climb' || o.phase === 'dep') && o.alt < 2500 && dist(o.x, o.y, ac.x, ac.y) < 2.5);
       if (lastDep.length && !other) UI.log('SYS', `Note: ${lastDep[0].cs} just departed — leave 2 minutes or 3 NM between departures.`, 'tip');
+      const LD = S.lastDep, wk = LD && (LD.cx || null) === curCx() && LD.heavy && wakeCat(ac) === 'M' && S.t - LD.t < 120;
+      if (wk && !other && !ai) { award(-40, `${ac.cs} cleared ${Math.round(S.t - LD.t)} s behind heavy ${LD.cs}`); UI.log('COACH', `Wake turbulence: ${ac.cs} was cleared only ${Math.round(S.t - LD.t)} s after the heavy ${LD.cs}. Behind a heavy, wait 2 minutes before clearing a lighter aircraft off the same runway.`, 'tip'); }
       ac.toClr = true; ac.request = null;
       if (ac.phase === 'holdshort') beginLineup(ac, true);
       else if (ac.phase === 'lineup') startRoll(ac);
@@ -2339,25 +2468,25 @@ function applyCmd(ac, c, ai) {
     case 'goaround': if (ac.kind !== 'arr' || !air) return Q('go around'); goAround(ac, 'instructed by ATC'); S.score += 150; S.stats.ga--; return R('Going around');
     case 'hdg': {
       if (!air) return U("unable, " + whereWe(ac) + ', say again');
-      ac.tgtHdg = gameOf(c.h % 360); ac.turnDir = c.dir; ac.vectored = true; ac.direct = null; ac.holding = false; ac.ma = null; // a vector ends any published procedure
+      lagCmd(ac, ai, 'hdg'); ac.tgtHdg = gameOf(c.h % 360); ac.turnDir = c.dir; ac.vectored = true; ac.direct = null; ac.holding = false; ac.ma = null; // a vector ends any published procedure
       if (ac.loc) { ac.loc = false; ac.gs = false; }
       return R(`${c.dir ? (c.dir === 'L' ? 'Left' : 'Right') + ' ' : 'Fly '}heading ${pad3(c.h)}`, ['radar_contact', 'arr_checkin']);
     }
     case 'alt': {
       if (!air) return U("unable, " + whereWe(ac) + ', say again');
       if (ac.gs && c.alt > ac.alt) { ac.gs = false; ac.loc = false; ac.ils = false; }
-      ac.tgtAlt = c.alt; ac.altAssigned = true; if (ac.kind === 'dep') { ac.clearedAlt = c.alt; }
+      lagCmd(ac, ai, 'alt'); ac.tgtAlt = c.alt; ac.altAssigned = true; if (ac.kind === 'dep') { ac.clearedAlt = c.alt; }
       const dir = c.alt > ac.alt + 50 ? 'Climb and maintain' : c.alt < ac.alt - 50 ? 'Descend and maintain' : 'Maintain';
       return R(`${dir} ${fmtAlt(c.alt)}`, ['radar_contact', 'arr_checkin']);
     }
-    case 'spd': if (!air) return U("unable, " + whereWe(ac) + ', say again'); ac.tgtSpd = Math.max(c.v, ac.perf.vapp); return R(`${c.v < ac.spd ? 'Reduce' : 'Increase'} speed ${c.v}`, ['radar_contact', 'arr_checkin']);
+    case 'spd': if (!air) return U("unable, " + whereWe(ac) + ', say again'); lagCmd(ac, ai, 'spd'); ac.tgtSpd = Math.max(c.v, ac.perf.vapp); return R(`${c.v < ac.spd ? 'Reduce' : 'Increase'} speed ${c.v}`, ['radar_contact', 'arr_checkin']);
     case 'ils': {
       if (ac.kind !== 'arr' || !air) return Q('cleared for the ILS');
       if (c.rwy && c.rwy !== arrRwyName()) return Q(`the ILS ${c.rwy}`);
       ac.ils = true;
       return R(`Cleared ILS runway ${arrRwyName()} approach`, ['arr_checkin']);
     }
-    case 'direct': if (!air) return U("unable, " + whereWe(ac) + ', say again'); ac.direct = c.fix; ac.vectored = true; ac.ma = null; ac.holding = false; return R(`Direct ${c.fix}`, ['radar_contact', 'arr_checkin']);
+    case 'direct': if (!air) return U("unable, " + whereWe(ac) + ', say again'); lagCmd(ac, ai, 'hdg'); ac.direct = c.fix; ac.vectored = true; ac.ma = null; ac.holding = false; return R(`Direct ${c.fix}`, ['radar_contact', 'arr_checkin']);
     case 'contact': {
       // "London Control" from Tower, for a departure or a go-around, is the radar controller after Tower, not the en-route centre
       const to = c.to === 'CTR' && c.kw === 'control' && ac.freq === 'TWR' ? 'APP' : c.to;
@@ -2366,9 +2495,14 @@ function applyCmd(ac, c, ai) {
       if (ac.freq === to) return R(`Already with ${POSNAME[to]}`);
       const sat = [];
       if (ac.request && ['handoff_twr', 'handoff_dep', 'handoff_ctr', 'handoff_twr_arr', 'handoff_gnd', 'handoff_ga'].includes(ac.request.type)) { sat.push(ac.request.type); ac.request = null; }
-      ac.freq = to;
+      const was = ac.freq; ac.freq = to;
       if (to === 'APP' && ac.kind === 'dep') ac.phase = 'dep';
-      schedule(rnd(3, 6), () => checkIn(ac));
+      // now and then a crew dials the wrong frequency, hears nothing, and comes back to ask
+      const back = { GNDTWR: 'handoff_twr', TWRAPP: ac.kind === 'dep' ? 'handoff_dep' : 'handoff_ga', APPTWR: 'handoff_twr_arr', TWRGND: 'handoff_gnd', APPCTR: 'handoff_ctr' }[was + to];
+      if (!ai && back && S.staffed[was] && !ac.emg && !ac.flags.forgot && Math.random() < 0.03) {
+        ac.flags.forgot = true;
+        schedule(rnd(35, 55), () => { if (!S.aircraft.includes(ac) || ac.freq !== to) return; ac.freq = was; setRequest(ac, back, false); pilotSay(ac, `${facName(ac, was)}, ${ac.cs}, no joy on ${FREQ[to]}, say again the frequency?`, { pos: was }); });
+      } else schedule(rnd(3, 12), () => checkIn(ac)); // they switch, listen for a gap, then call
       return R(to === 'CTR' ? `Over to Center ${FREQ.CTR}, good day` : `${POSNAME[to] === 'Approach' && ac.kind === 'dep' ? 'Departure' : POSNAME[to]} ${FREQ[to]}${pick(['', '', ', good day', ', so long', ', see ya'])}`, sat);
     }
     case 'sayalt': return R(air ? `${roundAlt(ac.alt)}${Math.abs(ac.tgtAlt - ac.alt) > 150 && !ac.gs ? (ac.tgtAlt > ac.alt ? ' climbing ' : ' descending ') + fmtAlt(ac.tgtAlt) : ''}` : 'On the ground');
@@ -2470,6 +2604,11 @@ function runTransmission(ac, cmds, raw, n, opts, x) {
   }
   if (!opts.ai && ac.freq === 'CTR') return;
   if (window.Sit && Sit.deaf(ac, cmds)) return;
+  if (!opts.ai && cmds.length && !x.cont && !x.aiReply && missedCall(ac)) {
+    UI.interim(`<b>${ac.cs}</b> <span class="m">didn’t get that call</span>`);
+    pilotSay(ac, pick([`Say again for ${ac.cs}?`, `${ac.cs}, sorry, say again?`, `${ac.cs}, you were broken, say again please.`, `Sorry, who was that for? ${ac.cs} missed it.`]), { readback: true, pos: ac.freq });
+    return;
+  }
   let prev = null, rec = null;
   if (!opts.ai) {
     prev = TX.by.get(ac.id);
@@ -2529,7 +2668,7 @@ function readbackError(ac, cmds) {
     if (c.k !== 'hdg' && c.k !== 'alt') continue;
     if (onGround(ac)) continue;
     if (ac.rbErr && ac.rbErr.k === c.k) { ac.rbErr = null; S.stats.rbCaught++; award(40, `caught ${ac.cs}'s readback error`); continue; }
-    if (ac.rbErr || Math.random() > 0.07) continue;
+    if (ac.rbErr || Math.random() > 0.07 * (window.Ctl ? Ctl.k('mistakes') : 1)) continue;
     const said = c.k === 'hdg' ? c.h : c.alt;
     const got = c.k === 'hdg' ? (norm360(said + pick([-30, 30, -20, 20, 100, -100])) || 360) : Math.max(2000, said + pick([-1000, 1000]));
     if (got === said) continue;
@@ -2624,13 +2763,13 @@ function suggestion0(ac) {
     }
     case 'handoff_twr': return S2(r, `${cs}, contact Tower ${FREQ.TWR}`, `${cs}, contact ▢facility ▢frequency`, 'Ground hands departures to Tower at the runway. Tower owns the runway.');
     case 'takeoff': {
-      const busy = S.aircraft.some(o => o !== ac && o.phase === 'takeoff' && o.alt <= 0);
-      const recent = S.aircraft.some(o => o !== ac && o.kind === 'dep' && !onGround(o) && o.phase !== 'gate' && dist(o.x, o.y, ac.x, ac.y) < 5);
-      const wake = !!(S.lastDep && S.lastDep.heavy && !ac.perf.heavy && S.t - S.lastDep.t < 120);
-      const onRwy = S.aircraft.find(o => o !== ac && (o.phase === 'lineup' || o.phase === 'lineup_move' || (o.phase === 'takeoff' && o.alt <= 0)));
+      const busy = S.aircraft.some(o => o !== ac && sameCx(o) && o.phase === 'takeoff' && o.alt <= 0);
+      const recent = S.aircraft.some(o => o !== ac && sameCx(o) && o.kind === 'dep' && !onGround(o) && o.phase !== 'gate' && dist(o.x, o.y, ac.x, ac.y) < 5);
+      const wake = !!(S.lastDep && (S.lastDep.cx || null) === curCx() && S.lastDep.heavy && !ac.perf.heavy && S.t - S.lastDep.t < 120);
+      const onRwy = S.aircraft.find(o => o !== ac && sameCx(o) && (o.phase === 'lineup' || o.phase === 'lineup_move' || (o.phase === 'takeoff' && o.alt <= 0)));
       // A shared runway: a departure only goes onto it if it can be airborne before the next arrival needs it
       if (mixedOps()) {
-        const arrs = S.aircraft.filter(o => o.kind === 'arr' && (o.phase === 'rollout' || (o.phase === 'exiting' && Math.abs(o.y - ARRR().y) < 0.03) || (!onGround(o) && (o.loc || o.ils) && locGeom(o.x, o.y).d < 14 && locGeom(o.x, o.y).d > -0.3))); // only arrivals in front of the threshold
+        const arrs = S.aircraft.filter(o => sameCx(o) && o.kind === 'arr' && (o.phase === 'rollout' || (o.phase === 'exiting' && Math.abs(o.y - ARRR().y) < 0.03) || (!onGround(o) && (o.loc || o.ils) && locGeom(o.x, o.y).d < 14 && locGeom(o.x, o.y).d > -0.3))); // only arrivals in front of the threshold
         const near = arrs.map(o => ({ o, d: onGround(o) ? 0 : locGeom(o.x, o.y).d })).sort((a, b) => a.d - b.d)[0];
         const where = near && (near.d === 0 ? 'on the runway' : 'on final, ' + Math.max(1, Math.round(near.d)) + ' miles out');
         const holdMsg = why => ({ type: r, label: 'Takeoff clearance (wait)', text: `(${cs} holds: ${near.o.cs} is ${where}. ${why})`, template: '', why: 'Arrivals and departures share this runway: one at a time.', pos: 'TWR', none: true });
@@ -2654,6 +2793,20 @@ function suggestion0(ac) {
     }
     case 'handoff_gnd': return S2(r, `${cs}, contact Ground ${FREQ.GND}`, `${cs}, contact ▢facility ▢frequency`, 'They have vacated the runway: hand them to Ground.');
     case 'taxi_in': {
+      if (!ac.gate) { // no stand yet: suggest one that fits (assign it on the strip, or say it)
+        let alt = ac.altGate && GATES.find(x => x.n === ac.altGate && !x.occ);
+        if (!alt) { alt = freeGate(ac); ac.altGate = alt && alt.n; }
+        if (!alt) return { type: r, label: 'Taxi to gate (wait)', text: `(no ${standWord()} free for ${cs} yet: hold it clear of the runway until one frees up)`, template: '', why: 'Keep it where it is, off the runway and out of the way.', pos: 'GND', none: true };
+        const pa = taxiPlan(ac, ac.node, alt.node, null), q = pa && pa.path;
+        return S2(r, `${cs}, taxi to ${standWord()} ${alt.n} via ${q ? routeNames(ac.node, q).join(', ') : nearName(ac.node)}${pa && pa.xs.length ? `, hold short runway ${rwySay(pa.xs[0].rid)}` : ''}`, `${cs}, taxi to ${standWord()} ▢number via ▢taxiways`, `No ${standWord()} yet: ${alt.n} is free and fits. Give it on the radio, or write it on the strip first.`);
+      }
+      if (standBlocked(ac)) { // a different stand that fits, kept while it stays free
+        let alt = ac.altGate && GATES.find(x => x.n === ac.altGate && !x.occ);
+        if (!alt) { const o = GATES.find(x => x.n === ac.gate), keep = o.occ; o.occ = null; alt = freeGate(ac); o.occ = keep; if (alt && alt.n === ac.gate) alt = null; ac.altGate = alt && alt.n; }
+        if (!alt) return { type: r, label: 'Taxi to gate (wait)', text: `(${cs}'s ${standWord()} is occupied and nothing else fits: hold it clear of the runway until one frees up)`, template: '', why: 'Keep it where it is, off the runway and out of the way.', pos: 'GND', none: true };
+        const pa = taxiPlan(ac, ac.node, alt.node, null), q = pa && pa.path;
+        return S2(r, `${cs}, taxi to ${standWord()} ${alt.n} via ${q ? routeNames(ac.node, q).join(', ') : nearName(ac.node)}${pa && pa.xs.length ? `, hold short runway ${rwySay(pa.xs[0].rid)}` : ''}`, `${cs}, taxi to ${standWord()} ▢number via ▢taxiways`, `Their ${standWord()} ${ac.gate} is still occupied: give them another one.`);
+      }
       const g = GATES.find(g => g.n === ac.gate), pl = g ? taxiPlan(ac, ac.node, g.node, null) : null, p = pl && pl.path;
       return S2(r, `${cs}, taxi to ${standWord()} ${ac.gate} via ${p ? routeNames(ac.node, p).join(', ') : nearName(ac.node)}${pl && pl.xs.length ? `, hold short runway ${rwySay(pl.xs[0].rid)}` : ''}`, `${cs}, taxi to ${standWord()} ▢number via ▢taxiways`, 'Bring them in to their gate.');
     }
@@ -2666,11 +2819,11 @@ function suggestion0(ac) {
 
 // Arrival sequencing: each arrival gets a slot (base-turn distance and altitude) behind the one ahead
 function arrSlots() {
-  const list = S.aircraft.filter(a => a.kind === 'arr' && !onGround(a) && !a.holdFix);
+  const list = S.aircraft.filter(a => a.kind === 'arr' && !onGround(a) && !a.holdFix && sameCx(a)); // each final has its own sequence
   const est = a => {
     const g = locGeom(a.x, a.y);
     if (a.loc) return g.d;
-    const side = g.cross >= 0 ? 1 : -1, b = finalPoint(18, side * 4);
+    const side = inCtx(a, () => baseSide(a, g)), b = finalPoint(18, side * 4);
     return dist(a.x, a.y, b.x, b.y) + 18 + (a.ils ? -3 : 2);
   };
   list.sort((a, b) => (est(a) - (a.emg || a.prio ? 60 : 0)) - (est(b) - (b.emg || b.prio ? 60 : 0)));
@@ -2690,7 +2843,7 @@ function arrSlots() {
 
 function vectorSuggestion(ac, checkin) {
   const cs = ac.cs, g = locGeom(ac.x, ac.y), c = course();
-  const side = g.cross >= 0 ? 1 : -1;
+  const side = baseSide(ac, g);
   const slot = arrSlots()[ac.id] || { baseD: 18, alt: 3000, j: 0 };
   const base = finalPoint(slot.baseD, side * 4);
   const db = dist(ac.x, ac.y, base.x, base.y);
@@ -2729,7 +2882,9 @@ const AI = {
     ac.aiPending = true;
     const req = ac.request ? ac.request.type : null;
     chanFor(pos).push({ kind: 'ai', text, prio: 1, ac, pos,
-      valid: () => { const ok = S.aircraft.includes(ac) && ac.freq === pos && (ac.request ? ac.request.type : null) === req; if (!ok) ac.aiPending = false; return ok; },
+      valid: () => { let ok = S.aircraft.includes(ac) && ac.freq === pos && (ac.request ? ac.request.type : null) === req;
+        if (ok && req === 'cross' && ac.xs && ac.xs[0] && !crossSafe(ac.xs[0].rid).ok) ok = false; // the runway got busy while it waited to speak: look again
+        if (!ok) ac.aiPending = false; return ok; },
       onStart: () => { ac.aiPending = false; processTransmission(text, { ai: pos }); } });
   },
   step(dt) {
@@ -2743,7 +2898,8 @@ const AI = {
         const sug = suggestion(ac);
         if (!sug || sug.none) continue;
         if (r.type === 'takeoff' && /line up/.test(sug.text) && ac.phase === 'lineup') continue;
-        if (r.type === 'landing' && runwayOccupied(S.rwyArr, ac)) continue;
+        if (r.type === 'takeoff' && window.Ctl && Ctl.needRelease(ac)) continue; // Tower waits for Approach (you) to release it
+        if (r.type === 'landing' && inCtx(ac, () => runwayOccupied(S.rwyArr, ac))) continue;
         this.say(ac, pos, sug.text);
         continue;
       }
@@ -2751,7 +2907,7 @@ const AI = {
         ac.aiNext = S.t + 20;
         const sug = vectorSuggestion(ac, false);
         if (sug.none) continue;
-        if (window.Sit && Sit.closed(S.rwyArr)) { const ha = Sit.holdAdvice(ac, sug, null); if (ha && !ha.none) { this.say(ac, pos, ha.text); continue; } } // nowhere to land: into the hold
+        if (window.Sit && inCtx(ac, () => Sit.closed(S.rwyArr))) { const ha = Sit.holdAdvice(ac, sug, null); if (ha && !ha.none) { this.say(ac, pos, ha.text); continue; } } // nowhere to land: into the hold
         // only transmit when the plan actually changed — a real controller doesn't repeat headings
         const h = (sug.text.match(/heading (\d{3})/) || [])[1], al = (sug.text.match(/maintain (\d{4,5})/) || [])[1];
         const newHdg = h && Math.abs(hdgDiff(ac.tgtHdg, gameOf(+h))) > 20; // what's said is magnetic
@@ -3634,6 +3790,7 @@ const R = {
   click(x, y) {
     let best = null, bd = this.touch ? 32 : 22;
     for (const h of this.hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h.ac; } }
+    if (window.Ctl && Ctl.click(x, y, best, this.viewAt(x, y))) return; // a stop bar, a stand for the selected arrival, a radar tool
     S.sel = best; UI.renderStrips(); UI.renderCoach(true);
   },
   draw() {
@@ -4088,6 +4245,7 @@ const R = {
     }
     }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (const cxk of S.quad ? ['N', 'S'] : [null]) inCtx(cxk ? { cx: cxk } : null, () => { // one final per arrival runway
     // final approach course: localizer feather with mile ticks
     const T = thr(), cr = course() * Math.PI / 180, ux = Math.sin(cr), uy = Math.cos(cr);
     const fa = finalPoint(25, 1.3), fb = finalPoint(25, -1.3);
@@ -4102,6 +4260,7 @@ const R = {
       c.fillText(String(d), X(px) - 5, Y(py) + 18);
     }
     c.font = '10px Inconsolata, monospace'; } if (Lay('rFinal')) c.fillText(`ILS ${arrRwyName()}`, X(T.x - ux * 25) + (S.flow === 'W' ? 8 : -52), Y(T.y - uy * 25) - 8);
+    });
     // runways
     c.strokeStyle = '#B5C7D6'; c.lineWidth = 3;
     for (const k of Object.keys(RWY)) { const rw = RWY[k]; c.globalAlpha = rw.closed ? 0.3 : 1; c.beginPath(); c.moveTo(X(rw.x1), Y(rw.y)); c.lineTo(X(rw.x2), Y(rw.y)); c.stroke(); } c.globalAlpha = 1;
@@ -4155,6 +4314,7 @@ const R = {
       if (ac.loc) l3 += `ILS${arrRwyName()}`; else if (ac.ils) l3 += 'CLR ILS'; else if (ac.vectored && ac.kind === 'arr') l3 += `H${pad3(magOf(ac.tgtHdg))}`;
       const wk = window.RTools ? RTools.wakeOf(ac) : ac.perf.heavy ? 'H' : 'M';
       if (!l3 || share) l3 = share ? `${ac.type}/${wk} ${ac.kind === 'dep' ? ac.exitFix : ac.star}` : l3;
+      if (window.Ctl) l3 = Ctl.dbLine(ac, l3); // what you typed: the assigned altitude from the strip, the scratchpad
       c.font = '600 11.5px Inconsolata, monospace'; c.fillStyle = col; c.textAlign = 'left';
       const l1 = S.sel === ac ? telName(ac) : ac.cs + (wk === 'J' ? ' J' : wk === 'H' ? ' H' : '');
       c.fillText(l1, bx, by + 10);
@@ -4278,7 +4438,8 @@ const Strips = {
   reset() { this.order = []; this.where = {}; this.cocked.clear(); },
   // a strip keeps its place; a new one, or one just passed over from another position, goes in at the bottom
   rank(a) {
-    if (this.where[a.id] !== a.freq) { this.where[a.id] = a.freq; const i = this.order.indexOf(a.id); if (i >= 0) this.order.splice(i, 1); this.order.push(a.id); }
+    const bay = window.Ctl ? Ctl.bay(a) : a.freq;
+    if (this.where[a.id] !== bay) { this.where[a.id] = bay; const i = this.order.indexOf(a.id); if (i >= 0) this.order.splice(i, 1); this.order.push(a.id); }
     return this.order.indexOf(a.id);
   },
   prune() { if (this.order.length > S.aircraft.length + 20) { const ids = new Set(S.aircraft.map(a => a.id)); this.order = this.order.filter(i => ids.has(i)); } },
@@ -4298,25 +4459,28 @@ const Strips = {
     const eta = S.t + dist(a.x, a.y, 0, 0) / Math.max(a.spd || 0, 140) * 3600 + 120;
     const tags = (window.Sit ? Sit.tag(a) : a.emg ? '<span class="tag e">MAYDAY</span>' : '') + (a.live ? '<span class="tag v">VATSIM</span>' : '');
     const route = dep ? [`+${(a.sid || '').replace(/\s/g, '')}+`, `${apt3} ${a.sid} ${a.exitFix || ''} ./. ${a.dest ? a.dest.icao : ''}`]
-      : [`${a.orig ? a.orig.icao : ''} ./. ${a.star || ''}`, `${a.star || ''} ${apt3}${a.gate ? ' · ' + standWord() + ' ' + a.gate : ''}`];
+      : [`${a.orig ? a.orig.icao : ''} ./. ${a.star || ''}`, `${a.star || ''} ${apt3}${window.Ctl ? (Ctl.val(a, 'stand') ? ' · ' + standWord() + ' ' + Ctl.val(a, 'stand') : '') : a.gate ? ' · ' + standWord() + ' ' + a.gate : ''}`];
     // pencil marks
+    const C = window.Ctl, own = f => C && C.mine(a, f), fv = f => C ? C.fmt(f, C.val(a, f)) : '';
     const m = ['', '', '', '', '', ''];
     if ((dep && a.cleared) || (!dep && !(a.request && a.request.type === 'arr_checkin'))) m[0] = S.atis;
     if (air && a.hold) m[1] = 'HLD';
     else if (air && a.direct) m[1] = '→' + a.direct.slice(0, 3);
-    else if (air && a.vectored) m[1] = pad3(magOf(a.tgtHdg));
-    if (air && Math.abs(a.tgtAlt - a.alt) > 150) m[2] = (a.tgtAlt > a.alt ? '↑' : '↓') + Math.round(a.tgtAlt / 100);
-    if (air && a.tgtSpd > 0 && a.tgtSpd < 250) m[3] = String(Math.round(a.tgtSpd));
+    else if (air && a.vectored && !own('hdg')) m[1] = pad3(magOf(a.tgtHdg));
+    if (own('hdg') && fv('hdg')) m[1] = fv('hdg');
+    if (air && Math.abs(a.tgtAlt - a.alt) > 150 && !own('alt')) m[2] = (a.tgtAlt > a.alt ? '↑' : '↓') + Math.round(a.tgtAlt / 100);
+    if (own('spd')) m[3] = fv('spd'); else if (air && a.tgtSpd > 0 && a.tgtSpd < 250) m[3] = String(Math.round(a.tgtSpd));
     if (dep) m[4] = a.held ? 'H' : a.toClr ? 'T/O' : ['lineup', 'lineup_move'].includes(a.phase) ? 'LU' : a.phase === 'taxiing' ? 'TX' : a.phase === 'pushing' ? 'PB' : a.cleared ? '✓' : '';
     else m[4] = a.landClr && air ? 'CL' : a.loc ? 'LOC' : a.ils ? (a.visual ? 'VIS' : 'ILS') : a.phase === 'taxiing_in' ? 'TX' : a.held ? 'H' : '';
     m[5] = a.emg ? (a.emg.pan ? 'PAN' : 'EM') : a.nordo ? 'RF' : a.squawk === '7500' ? 'HJ' : a.ra ? 'RA' : '';
-    const cls = ['strip', a.kind, S.sel === a ? 'sel' : '', rq ? 'req' : '', mine ? '' : 'ai', (a.emg || a.nordo || a.squawk === '7500') ? 'emg' : '', (rq || this.cocked.has(a.id)) ? 'cock' : ''].filter(Boolean).join(' ');
+    const so = C ? C.st(a) : {};
+    const cls = ['strip', a.kind, S.sel === a ? 'sel' : '', rq ? 'req' : '', mine ? '' : 'ai', (a.emg || a.nordo || a.squawk === '7500') ? 'emg' : '', (rq || this.cocked.has(a.id)) ? 'cock' : '', so.flag ? 'fl-' + so.flag : '', so.ho && so.ho.told ? 'late' : ''].filter(Boolean).join(' ');
     return `<div class="${cls}" data-id="${a.id}" role="button" tabindex="0" aria-label="${esc(a.cs)}"><div class="paper">
       <div class="c1"><b>${a.cs}</b><span>${a.perf.heavy ? 'H/' : ''}${a.type}/L</span><span class="bc">${String(100 + (a.id * 37) % 900)}<i style="${this.bars(a.cs)}"></i></span></div>
-      <div class="c2"><span>${a.squawk}</span><span>${dep ? 'P' + this.hhmm(a.stripT + 600) : 'A' + this.hhmm(air ? eta : a.stripT)}</span><span>${altH(dep ? (a.clearedAlt || 5000) : air ? a.tgtAlt : 0)}</span></div>
-      <div class="c3"><span>${dep ? apt3 : a.star || ''}</span><span>${dep ? depRwyName() : arrRwyName()}</span><span>${a.freq}</span></div>
-      <div class="c4"><span class="r1">${esc(route[0])}</span><span>${esc(route[1])}</span>${rq ? `<span class="req${age > 60 && REQ[a.request.type].active ? ' late' : ''}">${esc(REQ[a.request.type].label)} ${fmtWait(age)}</span>` : `<span class="stt">${esc(longStatus(a))}</span>`}${tags ? `<span class="tg">${tags}</span>` : ''}</div>
-      <div class="mk">${m.map((x, i) => `<i${i === 5 ? ' class="r"' : ''}>${esc(x)}</i>`).join('')}</div>
+      <div class="c2"><span data-ef="sq">${C ? fv('sq') || '&nbsp;' : a.squawk}</span><span>${dep ? 'P' + this.hhmm(a.stripT + 600) : 'A' + this.hhmm(air ? eta : a.stripT)}</span><span data-ef="alt">${C ? fv('alt') || '&nbsp;' : altH(dep ? (a.clearedAlt || 5000) : air ? a.tgtAlt : 0)}</span></div>
+      <div class="c3"><span>${dep ? apt3 : a.star || ''}</span><span data-ef="rwy">${C ? fv('rwy') || '&nbsp;' : dep ? depRwyName() : arrRwyName()}</span><span>${a.freq}</span></div>
+      <div class="c4"><span class="r1">${esc(route[0])}</span><span>${esc(route[1])}</span>${rq ? `<span class="req${age > 60 && REQ[a.request.type].active ? ' late' : ''}">${esc(REQ[a.request.type].label)} ${fmtWait(age)}</span>` : `<span class="stt">${esc(longStatus(a))}</span>`}${so.note ? `<span class="nt">✎ ${esc(so.note)}</span>` : ''}${tags ? `<span class="tg">${tags}</span>` : ''}</div>
+      <div class="mk">${m.map((x, i) => `<i${i === 5 ? ' class="r"' : i === 1 ? ' data-ef="hdg"' : i === 3 ? ' data-ef="spd"' : ''}>${esc(x)}</i>`).join('')}</div>
     </div></div>`;
   },
   // drag a strip up or down its bay: straight away with a mouse, after a short press on a touch screen
@@ -4329,7 +4493,7 @@ const Strips = {
     });
     window.addEventListener('pointermove', e => {
       const d = this.drag; if (!d || e.pointerId !== d.pid) return;
-      d.y = e.clientY;
+      d.y = e.clientY; d.x = e.clientX;
       if (!d.on) {
         if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 6) { d.moved = true; if (d.touch) { clearTimeout(d.timer); this.drag = null; } else this.start(d); }
         return;
@@ -4355,6 +4519,11 @@ const Strips = {
   },
   move(d) {
     d.el.style.top = (d.y - d.off) + 'px';
+    // over another bay: the strip goes there (the lifted strip lets the pointer through to what is underneath)
+    const under = document.elementFromPoint(d.x == null ? d.x0 : d.x, d.y), gl = under && under.closest && under.closest('#strips .grp');
+    const tgt = gl && gl.querySelector('.gl');
+    if (tgt && tgt !== d.list) { d.list.classList.remove('over'); d.list = tgt; }
+    d.list.classList.add('over');
     let before = null;
     for (const s of d.list.children) { if (s === d.el || s === d.ph || !s.classList.contains('strip')) continue; const r = s.getBoundingClientRect(); if (d.y < r.top + r.height / 2) { before = s; break; } }
     d.list.insertBefore(d.ph, before);
@@ -4362,8 +4531,10 @@ const Strips = {
     if (d.y < br.top + 30) box.scrollTop -= 12; else if (d.y > br.bottom - 30) box.scrollTop += 12;
   },
   drop(d) {
-    d.list.insertBefore(d.el, d.ph); d.ph.remove();
+    d.list.insertBefore(d.el, d.ph); d.ph.remove(); d.list.classList.remove('over');
     d.el.classList.remove('lift'); d.el.style.cssText = '';
+    const ac = S.aircraft.find(a => a.id === d.id);
+    if (ac && window.Ctl && d.list.dataset.p && d.list.dataset.p !== Ctl.bay(ac)) { Ctl.moveTo(ac, d.list.dataset.p, 'drag'); this.where[ac.id] = d.list.dataset.p; }
     const ids = [...d.list.querySelectorAll('.strip')].map(s => +s.dataset.id), set = new Set(ids);
     this.order = this.order.filter(i => !set.has(i)).concat(ids);
     this.lastDrag = performance.now();
@@ -4400,7 +4571,7 @@ const UI = {
     $('#streakLbl').textContent = S.streak > 1 ? `Streak ×${streakMult().toFixed(1)}` : 'Score';
     $('#aptIcao').textContent = APT.icao; $('#aptName').textContent = APT.name;
     $('#netDot').className = Live.on ? (Live.ok ? 'live' : 'wait') : '';
-    $('#atis').textContent = `${Live.on ? (Live.ok ? `VATSIM LIVE, ${Live.queue.length} QUEUED` : Live.status.toUpperCase()) + '  |  ' : ''}INFO ${S.atis}   ${window.Env && Env.wx ? Env.status() : `WIND ${pad3(S.wind.dir)}/${String(S.wind.spd).padStart(2, '0')}${S.wind.gust ? 'G' + S.wind.gust : ''}   ALT ${S.altim}`}   DEP ${depRwyName()}   ARR ${arrRwyName()}  |  DEL ${FREQ.DEL}   GND ${FREQ.GND}   TWR ${FREQ.TWR}   APP ${FREQ.APP}`;
+    $('#atis').textContent = `${Live.on ? (Live.ok ? `VATSIM LIVE, ${Live.queue.length} QUEUED` : Live.status.toUpperCase()) + '  |  ' : ''}INFO ${S.atis}   ${window.Env && Env.wx ? Env.status() : `WIND ${pad3(S.wind.dir)}/${String(S.wind.spd).padStart(2, '0')}${S.wind.gust ? 'G' + S.wind.gust : ''}   ALT ${S.altim}`}   DEP ${rwyNames('dep')}   ARR ${rwyNames('arr')}  |  DEL ${FREQ.DEL}   GND ${FREQ.GND}   TWR ${FREQ.TWR}   APP ${FREQ.APP}`;
     const tg = S.sel && S.aircraft.includes(S.sel) ? S.sel : (S.running ? this.coachTarget() : null);
     const pos = tg && FREQ[tg.freq] ? tg.freq : (POSORDER.find(p => S.staffed[p]) || 'TWR');
     $('#freqNum').textContent = (+FREQ[pos]).toFixed(3);
@@ -4411,14 +4582,17 @@ const UI = {
   renderStrips() {
     const box = $('#strips');
     if (Strips.drag && Strips.drag.on) return; // don't rebuild the bay under a strip being moved
+    if (window.Ctl && Ctl.editing()) return; // nor under the pencil
     Strips.prune();
-    const groups = POSORDER.map(p => ({ p, list: S.aircraft.filter(a => a.freq === p) }));
+    const C = window.Ctl, bays = C ? C.BAYS : POSORDER.map(p => [p, POSNAME[p]]);
     let html = '';
-    for (const g of groups) {
-      g.list.sort((a, b) => Strips.rank(a) - Strips.rank(b));
-      html += `<div class="grp"><div class="gh"><b>${POSNAME[g.p]}${g.p === 'APP' ? ' / Departure' : ''}</b><span>${FREQ[g.p]} <span class="who ${S.staffed[g.p] ? 'you' : 'ai'}">${S.staffed[g.p] ? 'YOU' : 'AI'}</span></span></div><div class="gl" data-p="${g.p}">`;
-      if (!g.list.length) html += `<div class="empty">No traffic</div>`;
-      for (const a of g.list) html += Strips.html(a);
+    for (const [p, name] of bays) {
+      const list = S.aircraft.filter(a => (C ? C.bay(a) : a.freq) === p).sort((a, b) => Strips.rank(a) - Strips.rank(b));
+      const pos = POSORDER.includes(p), extra = C && C.bayHead ? C.bayHead(p, list) : '';
+      if (!pos && !list.length && !(Strips.drag)) { html += `<div class="grp mini" data-bay="${p}"><div class="gh"><b>${name}</b><span>${p === 'HOLD' ? 'drag strips here to park them' : 'nothing pending'}</span></div><div class="gl" data-p="${p}"></div></div>`; continue; }
+      html += `<div class="grp" data-bay="${p}"><div class="gh"><b>${name}${p === 'APP' ? ' / Departure' : ''}</b><span>${pos ? `${FREQ[p]} <span class="who ${S.staffed[p] ? 'you' : 'ai'}">${S.staffed[p] ? 'YOU' : 'AI'}</span>` : `${list.length}`}</span></div>${extra}<div class="gl" data-p="${p}">`;
+      if (!list.length) html += `<div class="empty">No traffic</div>`;
+      for (const a of list) html += Strips.html(a) + (C && S.sel === a ? C.editor(a) : '');
       html += '</div></div>';
     }
     box.innerHTML = html;
@@ -4505,7 +4679,7 @@ function showSetup() {
         <button data-q="twr"><b>Tower rookie</b><span>Tower only, light traffic, coach always on</span></button>
         <button data-q="app"><b>Radar room</b><span>Approach and Departure, medium traffic</span></button>
         <button data-q="all"><b>Full control</b><span>Every position, heavy traffic, emergencies</span></button>
-        <button data-q="live"><b>VATSIM live</b><span>Real flights and weather at ${esc(S.liveIcao || 'KJFK')}</span></button>
+        <button data-q="live"><b>VATSIM live</b><span>Real flights and weather at ${esc(S.liveIcao && !AIRPORTS[S.liveIcao] ? S.liveIcao : S.airport)}</span></button>
       </div>
     </div>
     ${!voiceOk ? '<div class="note">This browser has no speech recognition, so type your calls. For voice, open the file in Chrome or Edge (or Safari on iPhone).</div>' : ''}
@@ -4526,7 +4700,7 @@ function showSetup() {
     <div><h2>Traffic</h2>
       <div class="row3" style="align-items:start">
         <div class="seg"><label><input type="radio" name="src" value="ai" ${!S.srcLive ? 'checked' : ''}>Simulated</label><label><input type="radio" name="src" value="adsb" ${S.srcLive && Live.kind === 'adsb' ? 'checked' : ''}>Real (ADS-B)</label><label><input type="radio" name="src" value="vatsim" ${S.srcLive && Live.kind !== 'adsb' ? 'checked' : ''}>VATSIM live</label></div>
-        <div class="vrow"><label for="icaoIn">Airport for VATSIM live</label><input id="icaoIn" list="icaoList" value="${esc(S.liveIcao || 'KJFK')}" maxlength="4" autocapitalize="characters"><datalist id="icaoList">${Object.keys(AIRPORT_LL).map(k => `<option value="${k}">${AIRPORT_LL[k][2]}</option>`).join('')}</datalist></div>
+        <div class="vrow"><label for="icaoIn">Airport for VATSIM live</label><input id="icaoIn" list="icaoList" value="${esc(S.liveIcao && !AIRPORTS[S.liveIcao] ? S.liveIcao : S.airport)}" maxlength="4" autocapitalize="characters"><datalist id="icaoList">${Object.keys(AIRPORT_LL).map(k => `<option value="${k}">${AIRPORT_LL[k][2]}</option>`).join('')}</datalist></div>
         <label class="vrow chkrow"><input type="checkbox" id="optFill" ${Live.fill ? 'checked' : ''}> Add simulated traffic when VATSIM is quiet</label>
       </div>
       <p class="sm">VATSIM live pulls the flights filed in and out of that airport right now, with their callsigns, aircraft types, squawks and direction of arrival, plus the airport's real wind, altimeter and ATIS letter. They become aircraft you control here; nothing is sent to the VATSIM network. They fly into the airport you pick above.</p>
@@ -4582,7 +4756,7 @@ function showSetup() {
     UI.coachMode = (document.querySelector('input[name=coach]:checked') || {}).value || 'auto';
     if (window.Env && $('#wxPreset')) { Env.mode = (document.querySelector('input[name=wxm]:checked') || {}).value || 'live'; Env.preset = $('#wxPreset').value; Env.tod = $('#todSel').value; Env.save(); Env.L = null; }
     { const v = (document.querySelector('input[name=src]:checked') || {}).value; S.srcLive = v === 'vatsim' || v === 'adsb'; Live.kind = v === 'adsb' ? 'adsb' : 'vatsim'; }
-    S.liveIcao = ($('#icaoIn').value || 'KJFK').trim().toUpperCase(); Live.fill = $('#optFill').checked;
+    S.liveIcao = ($('#icaoIn').value || S.airport).trim().toUpperCase(); Live.fill = $('#optFill').checked;
     try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { }
     Radio.pilotVoices = $('#optPilot').checked; Radio.aiVoices = $('#optAiv').checked; Voice.enabled = $('#optMic').checked;
     Radio.sfx = $('#optSfx').checked; S.opt.emg = $('#optEmg').checked; if (window.Sit && $('#optSit')) Sit.practice = $('#optSit').value; S.opt.rbe = $('#optRbe').checked; S.opt.score = $('#optScore').checked;
@@ -4607,7 +4781,9 @@ function showSetup() {
     $('#rwyBox').innerHTML = `<h2>Runways</h2><div class="opts rwyo">${opts.map(([v, t, d]) => `<label class="opt"><input type="radio" name="rwy" value="${v}" ${v === cur ? 'checked' : ''}><span class="chk"></span><b>${t}</b><span>${d}</span></label>`).join('')}</div>`;
   };
   document.querySelectorAll('input[name=apt]').forEach(i => i.onchange = () => {
-    const a = AIRPORTS[i.value];
+    const a = AIRPORTS[i.value], ic = $('#icaoIn');
+    // VATSIM live follows the airport you pick (its real flights fly into the map you work), unless you typed another
+    if (ic && (!ic.value || AIRPORTS[ic.value.trim().toUpperCase()])) ic.value = i.value;
     document.querySelectorAll('input[name=den]').forEach(d => d.checked = d.value === a.density);
     drawRwy();
     if (window.Env) Env.setupHook(i.value);
@@ -4662,7 +4838,17 @@ function showDebrief() {
 }
 
 /* ---------- Session ---------- */
+// four-runway airports: everything done for one flight runs with that flight's runways (see RCTX)
+stepAircraft = withAc(stepAircraft); applyCmd = withAc(applyCmd); runTransmission = withAc(runTransmission); suggestion = withAc(suggestion);
+vectorSuggestion = withAc(vectorSuggestion); pilotCall = withAc(pilotCall); checkIn = withAc(checkIn); setRequest = withAc(setRequest);
+shortStatus = withAc(shortStatus); longStatus = withAc(longStatus); goAround = withAc(goAround); readbackError = withAc(readbackError);
+function wrapModules() { // the helper files load after this script: their per-flight hooks get the same treatment, once
+  if (wrapModules.done) return; wrapModules.done = true;
+  if (window.Sit) for (const k of ['stepAc', 'before', 'apply', 'after', 'heard', 'deaf', 'landed', 'suggest', 'extras', 'holdAdvice', 'minFuelOf']) if (typeof Sit[k] === 'function') Sit[k] = withAc(Sit[k]);
+  if (window.Gops) for (const k of ['step', 'maybeLost', 'deiceStart']) if (typeof Gops[k] === 'function') Gops[k] = withAc(Gops[k]);
+}
 function startSession() {
+  wrapModules();
   $('#overlay').classList.add('hide');
   Radio.clear();
   S.aircraft.length = 0; S.events.length = 0; S.log.length = 0; $('#log').innerHTML = '';
@@ -4692,14 +4878,15 @@ function startSession() {
   if (window.Sit) Sit.reset();
   if (window.Env) Env.afterReset();
   Strips.reset();
+  if (window.Ctl) Ctl.reset();
   if (window.Replay) Replay.reset();
   if (window.RC) RC.reset();
   TX.by.clear(); TX.last = null;
-  UI.log('SYS', `${APT.name} (${APT.icao}). ATIS ${S.atis}: wind ${windSay()}, ${mixedOps() ? 'departing and landing ' + depRwyName() : 'departures ' + depRwyName() + ', arrivals ' + arrRwyName()}${Object.values(RWY).some(r => r.closed) ? ' (' + Object.values(RWY).filter(r => r.closed).map(r => r.names.E + '/' + r.names.W).join(', ') + ' closed)' : ''}. You are working: ${POSORDER.filter(p => S.staffed[p]).map(p => POSNAME[p]).join(', ') || 'nothing (watch mode)'}.`, 'sys');
+  UI.log('SYS', `${APT.name} (${APT.icao}). ATIS ${S.atis}: wind ${windSay()}, ${mixedOps() ? 'departing and landing ' + depRwyName() : 'departures ' + rwyNames('dep') + ', arrivals ' + rwyNames('arr')}${S.quad ? ' (four runways: each side of the field departs on its inner runway and lands on its outer one; arrivals cross the inner runway to the terminal)' : ''}${Object.values(RWY).some(r => r.closed) ? ' (' + Object.values(RWY).filter(r => r.closed).map(r => r.names.E + '/' + r.names.W).join(', ') + ' closed)' : ''}. You are working: ${POSORDER.filter(p => S.staffed[p]).map(p => POSNAME[p]).join(', ') || 'nothing (watch mode)'}.`, 'sys');
   // initial traffic
   S.t = 0.01; Live.on = false; Live.status = '';
   resetChannels(); // channel clocks follow the sim clock, which has just been reset
-  if (S.srcLive) { Live.start(S.liveIcao); S.spawnDep = 240; S.spawnArr = 200; }
+  if (S.srcLive) { Live.start(S.liveIcao || S.airport); S.spawnDep = 240; S.spawnArr = 200; }
   else seedAiTraffic();
   UI.renderStrips(); UI.renderCoach(true); Mission.hud();
 }
@@ -4734,7 +4921,7 @@ function frame(now) {
 /* ---------- Input ---------- */
 function setSpeed(s) { if (s === 0) S.paused = !S.paused; else { S.speed = s; S.paused = false; } UI.renderTop(); }
 function loadSettings() {
-  try { const st = JSON.parse(localStorage.getItem('vector_atc_settings') || 'null'); if (st) { S.srcLive = !!st.src; Live.kind = st.srcKind === 'adsb' ? 'adsb' : 'vatsim'; S.liveIcao = st.icao || 'KJFK'; Live.fill = st.fill !== false; Object.assign(S.staffed, st.staffed); S.density = st.density; S.flow = st.flow; UI.coachMode = st.coach; Radio.pilotVoices = st.pv; Radio.aiVoices = !!st.av; Voice.enabled = st.mic !== false; Radio.sfx = st.sfx !== false; S.opt.emg = st.emg !== false; S.opt.rbe = st.rbe !== false; S.opt.score = !!st.score; const ap = OLD_APT[st.apt] || st.apt; if (AIRPORTS[ap]) S.airport = ap; if (RWY_CFG[st.rwy]) S.rwyCfg = st.rwy; if (['W', 'E', 'auto'].includes(st.flowPref)) S.flowPref = st.flowPref; } } catch (e) { }
+  try { const st = JSON.parse(localStorage.getItem('vector_atc_settings') || 'null'); if (st) { S.srcLive = !!st.src; Live.kind = st.srcKind === 'adsb' ? 'adsb' : 'vatsim'; S.liveIcao = st.icao || ''; Live.fill = st.fill !== false; Object.assign(S.staffed, st.staffed); S.density = st.density; S.flow = st.flow; UI.coachMode = st.coach; Radio.pilotVoices = st.pv; Radio.aiVoices = !!st.av; Voice.enabled = st.mic !== false; Radio.sfx = st.sfx !== false; S.opt.emg = st.emg !== false; S.opt.rbe = st.rbe !== false; S.opt.score = !!st.score; const ap = OLD_APT[st.apt] || st.apt; if (AIRPORTS[ap]) S.airport = ap; if (RWY_CFG[st.rwy]) S.rwyCfg = st.rwy; if (['W', 'E', 'auto'].includes(st.flowPref)) S.flowPref = st.flowPref; } } catch (e) { }
 }
 async function init() {
   await loadAirports();
@@ -4760,6 +4947,7 @@ async function init() {
   $('#endBtn').onclick = () => { if (S.running) showPause(); else showMenu(); };
   $('#setBtn').onclick = () => { if (window.Settings) Settings.open(); };
   Strips.init();
+  if (window.Ctl) Ctl.init();
   if (document.fonts) Promise.all(['500 12px Inconsolata', '700 12px Inconsolata', '16px Caveat'].map(f => document.fonts.load(f).catch(() => { }))).then(() => { if (R.gs) { R.gs.key = ''; R.gs.sc = 0; } if (R.rm) R.rm.key = ''; });
   $('#strips').addEventListener('click', e => { const b = e.target.closest('.strip'); if (!b || performance.now() - Strips.lastDrag < 350) return; const ac = S.aircraft.find(a => a.id === +b.dataset.id); S.sel = S.sel === ac ? null : ac; UI.reveal = false; UI.renderStrips(); UI.renderCoach(true); });
   const ptt = $('#pttBtn');
@@ -4790,6 +4978,8 @@ async function init() {
     else if (e.key === '+' || e.key === '=') setSpeed(Math.min(8, S.speed * 2));
     else if (e.key === '-') setSpeed(Math.max(1, S.speed / 2));
     else if (e.key === '1') { R.mode = 'split'; syncView(); } else if (e.key === '2') { R.mode = 'ground'; syncView(); } else if (e.key === '3') { R.mode = 'radar'; syncView(); } else if (e.key === '4') Views.preset(Views.asde() ? 'tower' : 'asde'); else if (e.key === '5') Views.preset('final'); else if (e.key === '6') Views.preset(Views.p.g3d ? 'tower' : 'tower3d');
+    else if ((e.key === 'b' || e.key === 'B') && S.sel && window.Ctl && Ctl.barsMine()) { const id = Ctl.barFor(S.sel); if (id) { Ctl.toggleBar(id); UI.renderStrips(); } }
+    else if (window.Ctl && Ctl.key && Ctl.key(e)) { }
     else if (e.key === 'Escape') { S.sel = null; UI.renderStrips(); UI.renderCoach(true); }
   });
   window.addEventListener('keyup', e => { if (window.Settings ? Settings.isPtt(e) : e.code === 'Space') Voice.up(); });
@@ -5062,5 +5252,6 @@ window.addEventListener('DOMContentLoaded', init);
 <script src="tower3d.js"></script>
 <script src="mp.js"></script>
 <script src="rwyctl.js"></script>
+<script src="controls.js"></script>
 <script src="settings.js"></script>
 </body></html>

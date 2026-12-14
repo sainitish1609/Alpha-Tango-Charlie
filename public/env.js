@@ -150,13 +150,16 @@
       }
       S.wind = { dir: w.wind.vrb ? S.wind.dir || 270 : g, real: w.wind.vrb ? null : real, spd: w.wind.spd, gust: w.wind.gust, vrb: w.wind.vrb };
       S.altim = w.altim; S.qnh = w.qnh;
+      const had = window.Gops && Gops.change;
       if (!atStart && window.Gops) Gops.windCheck(); // a wind shift may mean a runway change
+      const rwyChange = window.Gops && Gops.change && Gops.change !== had; // it already announced the new letter
       this.effects(!atStart);
       if (!atStart) {
-        S.atis = String.fromCharCode(65 + ((S.atis.charCodeAt(0) - 64) % 25));
+        if (!rwyChange) S.atis = String.fromCharCode(65 + ((S.atis.charCodeAt(0) - 64) % 25));
         UI.log('SYS', `New weather, information ${S.atis}: ${raw}`, 'sys');
         const tw = this.tailwind(), xw = this.crosswind();
-        if (tw > 10) UI.log('SYS', `The wind now gives a ${tw} kt tailwind on ${arrRwyName()}. Crews may refuse it: start the next shift the other way round.`, 'alert');
+        if (rwyChange) { }
+        else if (tw > 10) UI.log('SYS', `The wind now gives a ${tw} kt tailwind on ${arrRwyName()}. Crews may refuse it: start the next shift the other way round.`, 'alert');
         else if (xw > 25) UI.log('SYS', `Crosswind ${xw} kt on ${arrRwyName()}: expect some crews to go around.`, 'tip');
       }
       this.L = null;
@@ -179,7 +182,19 @@
       const show = () => { const c = this.cache[icao]; el.textContent = c ? c.data.raw.replace(/^(METAR|SPECI)\s+/, '') : this.mode === 'live' ? `Getting the weather at ${icao}…` : ''; };
       show(); this.fetchLive(icao).then(show).catch(() => { el.textContent = 'Live weather unavailable right now: the shift will use chosen weather.'; });
     },
+    // chosen weather isn't frozen either: every 10-25 minutes the wind backs or veers a little, picks up or dies
+    // down, sometimes gusts. A swing to a tailwind brings a runway change (Gops.windCheck), just like live weather.
+    drift() {
+      if (!this.wx || !this.wx.wind || this.wx.wind.vrb) return;
+      if (this.nextDrift == null || this.nextDrift > S.t + 1600) { this.nextDrift = S.t + rnd(600, 1200); return; }
+      if (S.t < this.nextDrift) return;
+      this.nextDrift = S.t + rnd(600, 1500);
+      const w = this.wx.wind, dir = (Math.round(norm360(w.dir + rnd(-40, 40)) / 10) * 10) % 360 || 360, spd = clamp(Math.round(w.spd + rnd(-5, 6)), 2, 35), gust = spd >= 12 && Math.random() < 0.35 ? spd + rint(8, 15) : 0;
+      const raw = this.wx.raw.replace(/\b(\d{3}|VRB)(\d{2,3})(G\d{2,3})?(KT|MPS)\b/, String(dir).padStart(3, '0') + String(spd).padStart(2, '0') + (gust ? 'G' + gust : '') + 'KT');
+      if (raw !== this.wx.raw) this.update(raw, 'sim', false);
+    },
     step() {
+      if (S.running && (this.mode !== 'live' || this.src !== 'live')) return this.drift();
       if (!S.running || this.mode !== 'live' || this.src !== 'live' || S.t < this.nextFetch || this.fetching) return;
       this.nextFetch = S.t + 300; this.fetching = true;
       const icao = this.icao();
@@ -437,13 +452,13 @@
           }
         }
         // runways in use: white edge and centreline lights, touchdown zone barrettes, green thresholds, red ends
-        for (const kk of [S.rwyDep, S.rwyArr]) {
+        for (const kk of S.quad ? Object.keys(RWY) : [S.rwyDep, S.rwyArr]) {
           const R = RWY[kk]; if (!R) continue;
           const Lm = (R.x2 - R.x1) * 1852, hw = (R.width / 2 + 1.5) / 1852;
           for (let mm = 0; mm <= Lm; mm += 60) { const x = R.x1 + mm / 1852; dot(X(x), Y(R.y + hw), '#FFF6E0', 2.6 * a); dot(X(x), Y(R.y - hw), '#FFF6E0', 2.6 * a); }
           const cStep = M > 0.4 ? 30 : 60, endX = S.flow === 'W' ? R.x1 : R.x2, thrX = S.flow === 'W' ? R.x2 : R.x1;
           for (let mm = 0; mm <= Lm; mm += cStep) { const x = R.x1 + mm / 1852, toEnd = Math.abs(x - endX) * 1852; dot(X(x), Y(R.y), toEnd < 300 ? '#FF3B30' : toEnd < 900 && (mm / cStep) % 2 < 1 ? '#FF3B30' : '#FFFFFF', 1.9 * a); }
-          if (kk === S.rwyArr && M > 0.3) for (let mm = 60; mm <= 900; mm += 60) for (const q of [-9, -6, -3, 3, 6, 9]) { const x = thrX - (S.flow === 'W' ? 1 : -1) * mm / 1852; dot(X(x), Y(R.y + q / 1852), '#FFFFFF', 1.3 * a); }
+          if ((S.quad ? /2$/.test(kk) : kk === S.rwyArr) && M > 0.3) for (let mm = 60; mm <= 900; mm += 60) for (const q of [-9, -6, -3, 3, 6, 9]) { const x = thrX - (S.flow === 'W' ? 1 : -1) * mm / 1852; dot(X(x), Y(R.y + q / 1852), '#FFFFFF', 1.3 * a); }
           for (let q = -R.width / 2; q <= R.width / 2; q += 4) { dot(X(R.x1), Y(R.y + q / 1852), S.flow === 'W' ? '#FF3B30' : '#3CFF7A', 2.2 * a); dot(X(R.x2), Y(R.y + q / 1852), S.flow === 'W' ? '#3CFF7A' : '#FF3B30', 2.2 * a); }
         }
         // 4. bloom: the brightest light spills over, as through a lens (blurred small, then scaled up)

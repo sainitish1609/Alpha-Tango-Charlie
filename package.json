@@ -1,6 +1,6 @@
 {
   "name": "vector-atc",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "private": true,
   "description": "VECTOR voice ATC with live AI pilots (Claude) and neural radio voices (ElevenLabs)",
   "type": "module",

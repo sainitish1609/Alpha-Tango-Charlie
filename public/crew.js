@@ -334,7 +334,9 @@ const Crew = (() => {
     if (!S.running || S.paused || !thinking() || Voice.active) return;
     if (Channel.cur || Channel.q.length || Channel.now() - Channel.idleAt < 7 || performance.now() < nextChat) return;
     const cands = S.aircraft.filter(a => S.staffed[a.freq] && chanFor(a.freq) === Channel && !a.emg && !(a.request && a.request.called) && S.t - (a.lastTx || 0) > 45 && S.t - (a.chatAt || -999) > 300);
-    nextChat = performance.now() + rnd(75, 150) * 1000 / Math.max(1, S.speed / 2);
+    const ck = window.Ctl ? Ctl.k('chat') : 1; // Settings → Gameplay: crew chatter
+    nextChat = performance.now() + rnd(75, 150) * 1000 / Math.max(1, S.speed / 2) / Math.max(0.25, ck);
+    if (!ck) return;
     const ac = pick(cands.filter(a => ideaFor(a)));
     if (!ac) return;
     ac.chatAt = S.t;

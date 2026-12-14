@@ -8,15 +8,19 @@
      which speech recognition to use
    - Weather and time: live or chosen weather, time of day (applied straight away)
    - Display: the map, the coach, the score
+   - Gameplay: the jobs you do yourself (strips, stands, stop bars, departure releases) and the shift
+     itself (traffic, pilot mistakes, emergencies, how chatty crews are, which positions you work)
    - Controls: the push-to-talk key, and every keyboard shortcut
    ========================================================================== */
 (function () {
   const $ = s => document.querySelector(s);
   const KEY = 'vector_settings2';
   const Settings = {
-    p: { mic: 'default', spk: 'default', vol: { master: 1, pilots: 1, ai: 0.8, fx: 0.8, amb: 0.6 }, ptt: 'Space', asr: 'auto', amb: true, ui: 1, hc: false, cb: false, calm: false },
+    p: { mic: 'default', spk: 'default', vol: { master: 1, pilots: 1, ai: 0.8, fx: 0.8, amb: 0.6 }, ptt: 'Space', asr: 'auto', amb: true, ui: 1, hc: false, cb: false, calm: false,
+      // the player's own jobs and the shift (see controls.js)
+      ctl: { selfMark: true, handover: true, selfStand: false, bars: false, release: false, vec: 0, mistakes: 1, emg: 1, chat: 1 } },
     tab: 'audio', meter: null,
-    load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.p = { ...this.p, ...s, vol: { ...this.p.vol, ...(s.vol || {}) } }; } catch (e) { } try { const a = localStorage.getItem('vector_asr'); if (a) this.p.asr = a; } catch (e) { } },
+    load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.p = { ...this.p, ...s, vol: { ...this.p.vol, ...(s.vol || {}) }, ctl: { ...this.p.ctl, ...(s.ctl || {}) } }; } catch (e) { } try { const a = localStorage.getItem('vector_asr'); if (a) this.p.asr = a; } catch (e) { } },
     save() { try { localStorage.setItem(KEY, JSON.stringify(this.p)); } catch (e) { } },
 
     /* ---------- applying the choices ---------- */
@@ -80,7 +84,7 @@
       if (this.paused) { S.paused = false; this.paused = false; }
     },
     note(t) { const n = $('#setNote'); if (n) n.textContent = t; },
-    tabs() { return [['audio', 'Audio'], ['radio', 'Radio and voices'], ['wx', 'Weather and time'], ['display', 'Display'], ['view', 'View'], ['access', 'Accessibility'], ['controls', 'Controls']]; },
+    tabs() { return [['audio', 'Audio'], ['radio', 'Radio and voices'], ['wx', 'Weather and time'], ['display', 'Display'], ['view', 'View'], ['play', 'Gameplay'], ['access', 'Accessibility'], ['controls', 'Controls']]; },
     async devices() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return { mics: [], spks: [] };
       let list = await navigator.mediaDevices.enumerateDevices();
@@ -235,6 +239,20 @@
       $('#setGfx').onchange = e => { this.p.gfx = e.target.value; this.save(); if (R.resize) R.resize(); R.sceneFor = null; if (R.gs) R.gs.key = ''; this.note('Graphics: ' + e.target.selectedOptions[0].textContent + '.'); };
       $('#setCoach').onchange = e => { UI.coachMode = e.target.value; UI.renderCoach(true); this.saveGame(); };
       $('#setScore').onchange = e => { S.opt.score = e.target.checked; document.body.classList.toggle('quiet', !Mission.cur && !S.opt.score); this.saveGame(); };
+    },
+
+    // ---------- gameplay: the jobs you do yourself, and the shift ----------
+    pane_play() {
+      const c = this.p.ctl;
+      return `<h3>Flight strips</h3>
+        ${this.row('I mark my own strips', this.toggle('setSelfMark', c.selfMark), 'On: the game writes no altitude, heading, speed, squawk, runway or stand on your strips; you write them (select a strip). Off: it prints them until you write a field yourself. Either way, a strip that disagrees with your clearance is a strip-marking error.')}
+        ${this.row('I pass strips by hand', this.toggle('setHandover', c.handover), 'When you hand a flight to the next position, pass its strip too (the “Pass” button, or drag it to the next bay). A handoff without the strip costs 5 points.')}
+        ${window.Ctl && Ctl.panePlayExtra ? Ctl.panePlayExtra(this) : ''}`;
+    },
+    wire_play() {
+      const c = this.p.ctl, on = (id, k, after) => { const el = $('#' + id); if (el) el.onchange = e => { c[k] = e.target.type === 'checkbox' ? e.target.checked : isNaN(+e.target.value) ? e.target.value : +e.target.value; this.save(); if (after) after(c[k]); if (typeof UI !== 'undefined' && S.running) UI.renderStrips(); }; };
+      on('setSelfMark', 'selfMark'); on('setHandover', 'handover');
+      if (window.Ctl && Ctl.wirePlayExtra) Ctl.wirePlayExtra(this, on);
     },
 
     pane_view() { return window.Views ? Views.pane(this) : ''; },

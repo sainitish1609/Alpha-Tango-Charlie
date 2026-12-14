@@ -3,6 +3,10 @@
    Ground operations: stop bars at the holding points of the runways in use (red until you clear an
    aircraft onto or across, then green lead-on lights), de-icing in snow and freezing weather (with
    holdover time), and the follow-me car for crews who don't know the airport.
+   Stop bars by hand (Settings → Gameplay, “I work the stop bars”, while you work Tower): every bar stays
+   red until you switch it off (click it on the airport view, or the button on the strip); it lights again
+   by itself once the aircraft has passed. A crew with a clearance stops at a red bar and tells you; one
+   that rolls across a red bar has made a runway incursion.
    ========================================================================== */
 (() => {
   const Gops = {
@@ -50,19 +54,45 @@
       return S.aircraft.some(a => onGround(a) && dist(a.x, a.y, NODES[id].x, NODES[id].y) < 0.06 &&
         ((a.phase === 'lineup_move') || (a.xs && a.xs[0] && a.xs[0].node === id && a.xs[0].clr)));
     },
-    bars: null, barsFor: '',
-    draw(c, X, Y, M, now) {
-      if (M < 0.15) return;
-      const key = LAYOUT.icao + S.flow + S.rwyDep + S.rwyArr;
-      if (this.barsFor !== key) { // the holding points of the runways in use
-        const act = new Set([S.rwyDep, S.rwyArr]);
+    bars: null, barsFor: '', off: new Map(),
+    // the player works the bars
+    manual() { return !!(window.Ctl && Ctl.barsMine()); },
+    // the holding points of the runways in use
+    barList() {
+      const key = LAYOUT.icao + S.flow + S.rwyDep + S.rwyArr + (S.quad ? JSON.stringify(S.cxMap) : '');
+      if (this.barsFor !== key) {
+        const act = new Set(S.quad ? Object.keys(RWY) : [S.rwyDep, S.rwyArr]);
         this.bars = Object.values(NODES).filter(n => n.kind === 'hold' && act.has(n.rwy)).map(n => ({ id: n.id, g: this.barOf(n.id) })).filter(b => b.g);
         this.barsFor = key;
       }
+      return this.bars;
+    },
+    isBar(id) { return this.barList().some(b => b.id === id); },
+    lit(id) { return this.manual() ? !this.off.has(id) : !this.cleared(id); },
+    setBar(id, on) {
+      if (!this.isBar(id)) return false;
+      if (on) this.off.delete(id); else this.off.set(id, { t: S.t, near: false });
+      if (Radio.sfx) Radio.tone(on ? 700 : 1100, 0, 0.03, 0.03, 'square');
+      return true;
+    },
+    // the nearest bar to a point on the airport view (screen pixels), for a click
+    barNear(x, y, X, Y, r) { let best = null, bd = r; for (const b of this.bars || []) { const d = Math.hypot(X(b.g.x) - x, Y(b.g.y) - y); if (d < bd) { bd = d; best = b.id; } } return best; },
+    // a bar switched off lights again once its aircraft has gone through (or after two minutes with nobody there)
+    relight() {
+      for (const [id, o] of this.off) {
+        const n = NODES[id]; if (!n) { this.off.delete(id); continue; }
+        const near = S.aircraft.some(a => onGround(a) && dist(a.x, a.y, n.x, n.y) < 0.03);
+        if (near) o.near = true;
+        else if ((o.near && S.t - o.t > 4) || S.t - o.t > 120) { this.off.delete(id); }
+      }
+    },
+    draw(c, X, Y, M, now) {
+      if (M < 0.15) return;
+      this.barList();
       const z = clamp(M * 1852 / 900, 0.6, 2.2), dark = window.Env && Env.light ? Env.light().lights : 0;
       c.save();
       for (const b of (window.Lay && !Lay('gBars') ? [] : this.bars)) {
-        const g = b.g, off = this.cleared(b.id), vx = -g.uy, vy = g.ux;
+        const g = b.g, off = !this.lit(b.id), vx = -g.uy, vy = g.ux;
         // the bar: five lights across the taxiway at the holding point
         for (let k = -2; k <= 2; k++) {
           const x = X(g.x + vx * k * 4.5 / 1852), y = Y(g.y + vy * k * 4.5 / 1852);
@@ -112,13 +142,20 @@
     change: null,
     tail(flow) { const w = S.wind || {}; if (w.vrb || !w.spd) return 0; return -w.spd * Math.cos(((w.dir || 0) - (flow === 'W' ? 270 : 90)) * Math.PI / 180); },
     windCheck() {
-      if (!S.running || S.flowPref !== 'auto' || this.change) return;
+      const man = window.RC && RC.manual;
+      if (!S.running || (S.flowPref !== 'auto' && !man) || this.change) return;
       const cur = S.flow, other = cur === 'W' ? 'E' : 'W', pf = LAYOUT.prefFlow;
       const lim = f => f === pf ? 10 : 5;
       let to = null;
       if (this.tail(cur) > lim(cur) && this.tail(other) <= lim(other)) to = other;
       else if (pf && cur !== pf && this.tail(pf) <= lim(pf)) to = pf; // back to the preferred runway when it allows
-      if (!to) return;
+      if (!to) { if (man) RC.warned = null; return; }
+      if (man) { // the player runs the runways: tell them, once for each change of wind, and leave the moment to them
+        if (RC.warned === to + S.atis) return; RC.warned = to + S.atis;
+        Radio.alert && Radio.alert('ca');
+        UI.log('SYS', `Wind now ${window.Env ? Env.windSay() : S.wind.dir + ' at ' + S.wind.spd}: ${this.tail(cur)} kt of tailwind on the runways in use. You have the runways: turn them round from the RWY panel when your traffic allows.`, 'alert');
+        return;
+      }
       this.change = { to, at: S.t + 480, first: S.t + 480 };
       S.atis = String.fromCharCode(((S.atis || 'A').charCodeAt(0) - 64) % 26 + 65);
       const names = f => { const o = S.flow; S.flow = f; const n = mixedOps() ? depRwyName() : `${depRwyName()}/${arrRwyName()}`; S.flow = o; return n; };
@@ -141,8 +178,8 @@
           ac.aiNext = S.t + 4;
         }
         if (ac.kind === 'dep' && ['taxiing', 'holdshort'].includes(ac.phase) && ac.node) {
-          const p = findPath(ac.node, S.depEntry.hs, null);
-          if (p) { ac.path = p; ac.xs = []; ac.phase = p.length ? 'taxiing' : 'holdshort'; ac.toClr = false; ac.luawPending = false; ac.request = null; ac.held = false; dep++; if (!p.length) arrivedAtNode(ac); }
+          const p = inCtx(ac, () => findPath(ac.node, S.depEntry.hs, null));
+          if (p) { ac.depEntry = null; ac.path = p; ac.xs = []; ac.phase = p.length ? 'taxiing' : 'holdshort'; ac.toClr = false; ac.luawPending = false; ac.request = null; ac.held = false; dep++; if (!p.length) arrivedAtNode(ac); }
         }
       }
       UI.log('SYS', `Runway change done: departures ${depRwyName()}, arrivals ${arrRwyName()}. ${arr ? arr + ' arrival' + (arr > 1 ? 's' : '') + ' taken off the old approach: vector them round to the new final. ' : ''}${dep ? dep + ' departure' + (dep > 1 ? 's' : '') + ' re-routed to the new runway.' : ''}`, 'alert');

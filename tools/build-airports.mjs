@@ -23,9 +23,10 @@ const CFG = {
   LOWI: { N: '08/26' },
   LSZA: { N: '01/19' },
   LFLB: { N: '18/36' },
-  KATL: { N: '08R/26L', S: '09L/27R' },
-  KDFW: { N: '18L/36R', S: '17R/35L' },
-  KORD: { N: '09R/27L', S: '10L/28R' },
+  // the big US hubs run four at once: departures on the inner pair (N, S), arrivals on the outer pair (N2, S2)
+  KATL: { N: '08R/26L', S: '09L/27R', N2: '08L/26R', S2: '09R/27L' },
+  KDFW: { N: '18L/36R', S: '17R/35L', N2: '18R/36L', S2: '17C/35C' },
+  KORD: { N: '09R/27L', S: '10L/28R', N2: '09C/27C', S2: '10C/28C' },
   VIDP: { N: '11L/29R', S: '11R/29L' },
   OMDB: { N: '12L/30R', S: '12R/30L' },
   RJTT: { N: '16R/34L', S: '16L/34R' },
@@ -63,7 +64,7 @@ function build(icao) {
 
   // ---- runways ----
   const runways = {};
-  for (const id of ['N', 'S']) {
+  for (const id of Object.keys(cfg)) {
     const ref = cfg[id]; if (!ref) continue;
     const [a, b] = lonlatEnds(ref).map(P), w = parseFloat(T(rwyWays(ref)[0]).width) || 45;
     const [lo, hi] = a[0] < b[0] ? [a, b] : [b, a];
@@ -149,7 +150,7 @@ function build(icao) {
   }
 
   // ---- runway entries: from each runway node, out along the taxiway to the holding point ----
-  const entries = { N: [], S: [] };
+  const entries = Object.fromEntries(Object.keys(runways).map(k => [k, []]));
   const HOLD_DEF = 90 / NM, HOLD_MIN = 60 / NM, HOLD_MAX = 260 / NM;
   for (const n of [...gNodes.values()]) {
     if (n.kind !== 'r' || !runways[n.rwy]) continue;
@@ -306,6 +307,8 @@ function build(icao) {
   const xs = nodes.map(n => n[0]), ys = nodes.map(n => n[1]);
   const bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r5);
 
+  // an outer runway must lie beyond its inner partner, away from the other complex
+  for (const k of ['N2', 'S2']) if (runways[k] && runways[k[0]] && runways.S && runways.N) { const inner = runways[k[0]], far = k[0] === 'N' ? runways.S : runways.N; if (Math.abs(runways[k].y - far.y) < Math.abs(inner.y - far.y)) console.warn(`${icao}: ${k} (${runways[k].ref}) is not outside ${inner.ref}`); }
   const out = { icao, origin: { lat: +o.lat.toFixed(6), lon: +o.lon.toFixed(6) }, brg: +brg.toFixed(3), runways, otherRwys, nodes, edges, entries, stands, aprons, buildings, water, twy, bridges, thresholds, labels, bounds };
   mkdirSync(join(ROOT, 'public', 'airports'), { recursive: true });
   writeFileSync(join(ROOT, 'public', 'airports', icao + '.json'), JSON.stringify(out));
