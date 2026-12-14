@@ -658,17 +658,21 @@ const AIRLINES = [
   { code: 'QTR', tel: 'Qatari', fleet: ['A388', 'B77W', 'A35K'] },
   { code: 'SIA', tel: 'Singapore', fleet: ['A388', 'A359'] },
   { code: 'CPA', tel: 'Cathay', fleet: ['A35K', 'B77W', 'A359'] },
-  { code: 'JAL', tel: 'Japan Air', fleet: ['B788', 'B77W'] },
-  { code: 'ANA', tel: 'All Nippon', fleet: ['B789', 'B77W'] },
+  { code: 'JAL', tel: 'Japan Air', fleet: ['B738', 'B788', 'B77W', 'A359'] },
+  { code: 'ANA', tel: 'All Nippon', fleet: ['B738', 'A321', 'B789', 'B77W'] },
   { code: 'KAL', tel: 'Korean Air', fleet: ['B77W', 'A333'] },
   { code: 'EVA', tel: 'Eva', fleet: ['B77W', 'B789'] },
   { code: 'CAL', tel: 'Dynasty', fleet: ['A359'] },
   { code: 'QFA', tel: 'Qantas', fleet: ['B789'] },
-  { code: 'AIC', tel: 'Air India', fleet: ['B788', 'B77W'] },
+  { code: 'AIC', tel: 'Air India', fleet: ['A320', 'A20N', 'A21N', 'B788', 'B77W', 'A359'] },
   { code: 'WIA', tel: 'Windward', fleet: ['DHC6'] },
   { code: 'LIA', tel: 'LIAT', fleet: ['AT76'] },
   { code: 'TAP', tel: 'Air Portugal', fleet: ['A319', 'A320', 'A20N', 'A21N'] },
   { code: 'BCI', tel: 'Blue Island', fleet: ['AT76'] },
+  { code: 'SWA', tel: 'Southwest', fleet: ['B737', 'B738', 'B38M'] },
+  { code: 'IGO', tel: 'Ifly', fleet: ['A20N', 'A21N', 'AT76'] },
+  { code: 'SEJ', tel: 'Spicejet', fleet: ['B738', 'B38M'] },
+  { code: 'FDB', tel: 'Sky Dubai', fleet: ['B738', 'B38M'] },
 ];
 const TEL = Object.fromEntries(AIRLINES.map(a => [a.code, a.tel]));
 const US_GROUP = new Set(['AAL', 'UAL', 'DAL', 'SWA', 'JBU', 'ASA', 'NKS', 'SKW', 'ENY', 'FDX', 'UPS', 'AAY', 'SCX', 'HAL', 'FFT', 'RPA', 'EDV', 'JIA', 'PDT', 'GJS', 'QXE', 'MXY']);
@@ -701,7 +705,7 @@ const CITIES = []; // routes come from each airport's real airlines (AIRPORTS[..
 const HEAVY_DESTS = [];
 
 /* ---------- Airports ----------
-   Four real airports, built from OpenStreetMap by tools/build-airports.mjs (public/airports/ICAO.json):
+   Real airports, built from OpenStreetMap by tools/build-airports.mjs (public/airports/ICAO.json):
    the real runways, taxiways and their names, holding points and stands. The game frame has its origin
    at the runway centre (between the parallels at a twin-runway field) and is turned so the runways run
    along x; units are nautical miles. Which runway departs and which lands is chosen in the setup. */
@@ -763,6 +767,56 @@ const AIRPORTS = {
     fixes: { arr: [['MOROK', 340, 32], ['LSE', 280, 32], ['RISUM', 30, 32]], dep: [['GIPNO', 330, 30], ['ODEBU', 300, 30]] },
     routes: { EZY: ['EGGW', 'EGKK', 'EGSS'], TOM: ['EGKK', 'EGCC', 'EGBB'], BAW: ['EGLL'], TRA: ['EHAM'], KLM: ['EHAM'] },
   },
+  KATL: {
+    icao: 'KATL', region: 'North America', decl: -5.0, name: 'Hartsfield–Jackson Atlanta International', tel: 'Atlanta', size: 'Large', where: 'Atlanta, Georgia, USA', density: 'heavy', heavyShare: 0.15,
+    blurb: 'The world’s busiest airport: five parallel runways and Delta’s hub. Here you run the two inner runways either side of the terminals, with a departure every minute.',
+    stand: 'gate',
+    freq: { DEL: '121.650', GND: '121.900', TWR: '119.100', APP: '127.250', CTR: '132.975' },
+    fixes: { arr: [['HOBTT', 45, 36], ['ONDRE', 135, 36], ['SITTH', 225, 36], ['CHPPR', 315, 36]], dep: [['ATLNE', 30, 32], ['ATLEA', 90, 32], ['ATLSO', 180, 32], ['ATLWE', 270, 32]] },
+    routes: { DAL: ['KJFK', 'KLGA', 'KBOS', 'KDCA', 'KORD', 'KDFW', 'KDEN', 'KLAX', 'KSFO', 'KSEA', 'KMIA', 'KMCO', 'KTPA', 'KMSY', 'KBNA', 'KSLC', 'KMSP', 'KDTW', 'KPHX', 'KLAS', 'MMUN', 'EGLL', 'LFPG', 'EHAM', 'EDDF', 'RJTT', 'RKSI'], SWA: ['KBWI', 'KMCO', 'KTPA', 'KHOU', 'KMDW', 'KDEN', 'KAUS', 'KBNA', 'KSTL'], AAL: ['KDFW', 'KCLT', 'KORD', 'KMIA', 'KPHL'], UAL: ['KORD', 'KEWR', 'KIAH', 'KDEN', 'KIAD'], JBU: ['KBOS', 'KJFK'], KLM: ['EHAM'], AFR: ['LFPG'], VIR: ['EGLL'], BAW: ['EGLL'], DLH: ['EDDF'], KAL: ['RKSI'], QTR: ['OTHH'], UAE: ['OMDB'] },
+  },
+  KDFW: {
+    icao: 'KDFW', region: 'North America', decl: 3.0, name: 'Dallas Fort Worth International', tel: 'Regional', size: 'Large', where: 'Dallas–Fort Worth, Texas, USA', density: 'heavy', heavyShare: 0.15,
+    blurb: 'American Airlines’ fortress: seven runways and five terminals strung along the spine road. You work the inner pair, 18L and 17R, either side of the terminals.',
+    stand: 'gate',
+    fac: { DEL: 'Regional Clearance', GND: 'Regional Ground', TWR: 'Regional Tower', APP: 'Regional Approach', DEP: 'Regional Departure', CTR: 'Fort Worth Center' },
+    freq: { DEL: '128.250', GND: '121.650', TWR: '126.550', APP: '125.800', CTR: '132.025' },
+    fixes: { arr: [['BOOVE', 315, 36], ['SEEVR', 45, 36], ['JOVEM', 135, 36], ['BEREE', 225, 36]], dep: [['DFWNO', 0, 32], ['DFWEA', 90, 32], ['DFWSO', 180, 32], ['DFWWE', 270, 32]] },
+    routes: { AAL: ['KORD', 'KATL', 'KJFK', 'KLGA', 'KBOS', 'KDCA', 'KMIA', 'KCLT', 'KPHL', 'KLAX', 'KSFO', 'KSEA', 'KDEN', 'KPHX', 'KLAS', 'KAUS', 'KSAT', 'KMSY', 'KMCI', 'KSTL', 'KSLC', 'MMUN', 'MMMX', 'EGLL', 'LEMD', 'RJTT', 'YSSY', 'SBGR'], SWA: ['KHOU', 'KAUS', 'KSAT'], DAL: ['KATL', 'KMSP', 'KDTW', 'KSLC'], UAL: ['KORD', 'KIAH', 'KDEN', 'KEWR', 'KSFO'], ASA: ['KSEA', 'KPDX'], JAL: ['RJTT'], QFA: ['YSSY'], BAW: ['EGLL'], IBE: ['LEMD'], DLH: ['EDDF'], KLM: ['EHAM'], AFR: ['LFPG'], QTR: ['OTHH'], UAE: ['OMDB'], KAL: ['RKSI'] },
+  },
+  KORD: {
+    icao: 'KORD', region: 'North America', decl: -3.5, name: 'Chicago O’Hare International', tel: 'O’Hare', size: 'Large', where: 'Chicago, Illinois, USA', density: 'heavy', heavyShare: 0.2,
+    blurb: 'United’s and American’s Midwest hub: six parallel runways and a maze of taxiways around the terminal core. You run 9R/27L and 10L/28R, the two that hug the terminals.',
+    stand: 'gate',
+    fac: { DEL: 'O’Hare Clearance', GND: 'O’Hare Ground', TWR: 'O’Hare Tower', APP: 'Chicago Approach', DEP: 'Chicago Departure', CTR: 'Chicago Center' },
+    freq: { DEL: '121.600', GND: '121.750', TWR: '120.750', APP: '119.000', CTR: '133.200' },
+    fixes: { arr: [['WATSN', 45, 36], ['TRTLL', 135, 36], ['BENKY', 225, 36], ['PAITN', 315, 36]], dep: [['ORDNO', 0, 32], ['ORDEA', 90, 32], ['ORDSO', 180, 32], ['ORDWE', 270, 32]] },
+    routes: { UAL: ['KEWR', 'KIAD', 'KIAH', 'KDEN', 'KSFO', 'KLAX', 'KSEA', 'KBOS', 'KLGA', 'KDCA', 'KMCO', 'KMIA', 'KPHX', 'KLAS', 'KMSP', 'KSAN', 'KAUS', 'EGLL', 'EDDF', 'EDDM', 'LFPG', 'EHAM', 'RJTT', 'VHHH', 'VIDP', 'CYYZ'], AAL: ['KDFW', 'KCLT', 'KMIA', 'KPHL', 'KLGA', 'KJFK', 'KLAX', 'KPHX', 'KBOS', 'KDCA', 'EGLL', 'EIDW', 'LIRF'], DAL: ['KATL', 'KDTW', 'KMSP', 'KSLC', 'KJFK'], SWA: ['KBWI', 'KDEN', 'KLAS', 'KTPA'], JBU: ['KBOS', 'KJFK'], ASA: ['KSEA', 'KPDX'], ACA: ['CYYZ', 'CYUL', 'CYVR'], BAW: ['EGLL'], VIR: ['EGLL'], DLH: ['EDDF', 'EDDM'], AFR: ['LFPG'], KLM: ['EHAM'], SWR: ['LSZH'], AUA: ['LOWW'], SAS: ['EKCH'], EIN: ['EIDW'], IBE: ['LEMD'], QTR: ['OTHH'], UAE: ['OMDB'], JAL: ['RJTT'], ANA: ['RJTT'], KAL: ['RKSI'], EVA: ['RCTP'], CPA: ['VHHH'], AIC: ['VIDP'], FDX: ['KMEM'] },
+  },
+  VIDP: {
+    icao: 'VIDP', region: 'Asia', phrase: 'icao', ta: 4000, fac: { DEL: 'Delhi Delivery', GND: 'Delhi Ground', TWR: 'Delhi Tower', APP: 'Delhi Approach', DEP: 'Delhi Departure', CTR: 'Delhi Control' }, decl: 1.0, name: 'Indira Gandhi International', tel: 'Delhi', size: 'Large', where: 'New Delhi, India', density: 'heavy', heavyShare: 0.2,
+    blurb: 'India’s busiest airport: a wall of A320s from every city in the country, widebodies to the Gulf and Europe, and winter fog. You work the 11/29 pair by Terminal 1.',
+    stand: 'stand',
+    freq: { DEL: '121.950', GND: '121.750', TWR: '118.100', APP: '127.900', CTR: '120.900' },
+    fixes: { arr: [['IGONI', 30, 34], ['PUNOS', 120, 34], ['LIKAN', 210, 34], ['GUDUM', 300, 34]], dep: [['DELNO', 0, 30], ['DELEA', 100, 30], ['DELSO', 190, 30], ['DELWE', 270, 30]] },
+    routes: { AIC: ['VABB', 'VOBL', 'VOMM', 'VECC', 'VOHS', 'VAGO', 'EGLL', 'KJFK', 'KEWR', 'KSFO', 'KORD', 'CYYZ', 'EDDF', 'LFPG', 'OMDB', 'WSSS', 'RJTT', 'YSSY'], IGO: ['VABB', 'VOBL', 'VOMM', 'VECC', 'VOHS', 'VAGO', 'VIJP', 'VILK', 'OMDB', 'WSSS', 'VTBS'], SEJ: ['VABB', 'VOBL', 'VAGO', 'VIJP', 'OMDB'], UAE: ['OMDB'], FDB: ['OMDB'], QTR: ['OTHH'], BAW: ['EGLL'], VIR: ['EGLL'], DLH: ['EDDF', 'EDDM'], AFR: ['LFPG'], KLM: ['EHAM'], SIA: ['WSSS'], CPA: ['VHHH'], JAL: ['RJTT'], ANA: ['RJTT'], UAL: ['KEWR', 'KSFO'], ACA: ['CYYZ'] },
+  },
+  OMDB: {
+    icao: 'OMDB', region: 'Middle East', phrase: 'icao', ta: 13000, fac: { DEL: 'Dubai Delivery', GND: 'Dubai Ground', TWR: 'Dubai Tower', APP: 'Dubai Approach', DEP: 'Dubai Departure', CTR: 'Emirates Control' }, decl: 2.0, name: 'Dubai International', tel: 'Dubai', size: 'Large', where: 'Dubai, United Arab Emirates', density: 'heavy', heavyShare: 0.6,
+    blurb: 'The world’s busiest for international passengers: two close parallels, Emirates A380s by the dozen, and banks of departures through the night.',
+    stand: 'stand',
+    freq: { DEL: '120.350', GND: '118.350', TWR: '118.750', APP: '124.900', CTR: '125.050' },
+    fixes: { arr: [['DESDI', 0, 36], ['BUBIN', 90, 36], ['ITLAB', 200, 36], ['LALDO', 290, 36]], dep: [['DXBNO', 330, 32], ['DXBEA', 60, 32], ['DXBSO', 160, 32], ['DXBWE', 250, 32]] },
+    routes: { UAE: ['EGLL', 'EGKK', 'EGCC', 'LFPG', 'EDDF', 'EDDM', 'EHAM', 'LIRF', 'LEMD', 'LSZH', 'LOWW', 'EKCH', 'KJFK', 'KLAX', 'KSFO', 'KORD', 'KDFW', 'KIAH', 'CYYZ', 'VIDP', 'VABB', 'VOBL', 'VOMM', 'WSSS', 'VHHH', 'RJTT', 'RJBB', 'YSSY', 'FAOR', 'HECA', 'OPKC', 'VCBI', 'WMKK', 'VTBS'], FDB: ['OERK', 'OEJN', 'OKKK', 'OBBI', 'OOMS', 'OPKC', 'VCBI', 'HECA', 'VIDP'], AIC: ['VIDP', 'VABB', 'VOBL'], IGO: ['VIDP', 'VABB', 'VOMM'], SEJ: ['VIDP', 'VABB'], QTR: ['OTHH'], BAW: ['EGLL'], VIR: ['EGLL'], KLM: ['EHAM'], AFR: ['LFPG'], DLH: ['EDDF'], SWR: ['LSZH'], AUA: ['LOWW'], SIA: ['WSSS'], CPA: ['VHHH'], QFA: ['YSSY'], KAL: ['RKSI'], DAL: ['KATL'], UAL: ['KEWR'], ACA: ['CYYZ'] },
+  },
+  RJTT: {
+    icao: 'RJTT', region: 'Asia', phrase: 'icao', ta: 14000, fac: { DEL: 'Tokyo Delivery', GND: 'Tokyo Ground', TWR: 'Tokyo Tower', APP: 'Tokyo Approach', DEP: 'Tokyo Departure', CTR: 'Tokyo Control' }, decl: -8.0, name: 'Tokyo Haneda', tel: 'Tokyo', size: 'Large', where: 'Tokyo, Japan', density: 'heavy', heavyShare: 0.4,
+    blurb: 'Tokyo’s city airport on Tokyo Bay: four runways, JAL and ANA domestic shuttles packed with widebodies, and long-haul flights to every continent. You run the parallels 16R/34L and 16L/34R.',
+    stand: 'stand',
+    freq: { DEL: '121.825', GND: '121.700', TWR: '118.100', APP: '119.100', CTR: '133.600' },
+    fixes: { arr: [['CREAM', 20, 34], ['AKSEL', 110, 34], ['ARLON', 200, 34], ['SPENS', 290, 34]], dep: [['HNDNO', 340, 30], ['HNDEA', 80, 30], ['HNDSO', 170, 30], ['HNDWE', 260, 30]] },
+    routes: { JAL: ['RJCC', 'RJFF', 'RJOO', 'ROAH', 'RJBB', 'KLAX', 'KSFO', 'KJFK', 'KORD', 'KDFW', 'EGLL', 'LFPG', 'EDDF', 'WSSS', 'VHHH', 'RKSI', 'RCTP', 'YSSY', 'VIDP'], ANA: ['RJCC', 'RJFF', 'RJOO', 'ROAH', 'KLAX', 'KSFO', 'KJFK', 'KORD', 'KIAD', 'KSEA', 'EGLL', 'LFPG', 'EDDF', 'EDDM', 'WSSS', 'VHHH', 'RKSI', 'RCTP', 'ZSPD', 'VIDP', 'YSSY', 'CYVR'], DAL: ['KATL', 'KLAX', 'KSEA', 'KMSP', 'KDTW'], UAL: ['KSFO', 'KEWR', 'KORD', 'KIAD'], AAL: ['KDFW', 'KLAX', 'KJFK'], BAW: ['EGLL'], VIR: ['EGLL'], AFR: ['LFPG'], DLH: ['EDDF', 'EDDM'], KAL: ['RKSI'], EVA: ['RCTP'], CAL: ['RCTP'], CPA: ['VHHH'], SIA: ['WSSS'], QFA: ['YSSY'], QTR: ['OTHH'], UAE: ['OMDB'], ACA: ['CYVR'] },
+  },
 };
 const OLD_APT = { KPRR: 'LOWS', MCCY: 'TNCM', KLSI: 'CYVR', KBPT: 'EGLL' }; // airports in saved settings from earlier versions
 let LAYOUT = AIRPORTS.CYVR;
@@ -805,6 +859,52 @@ function nearName(id) {
   }
   return '';
 }
+// The map data leaves many taxiways without a name. Real airports name every one, and the controller needs a word
+// for it: each unnamed stretch longer than about 40 m becomes a connector named after the taxiway it joins
+// (B -> B5, B6...), or a new letter when it joins none. Junctions in the middle of a stretch are walked
+// straight through, so a long taxiway gets one name. Same data, same names, every time.
+function nameTaxiways() {
+  const used = new Set(EDGES.map(e => e.name).filter(n => n && n !== 'RWY' && n !== 'ramp'));
+  const free = e => !e.name && !e.rwy && !e.pave;
+  const done = new Set(), chains = [];
+  const nb = id => NODES[id].adj.filter(a => free(a.e));
+  for (const e0 of EDGES) {
+    if (!free(e0) || done.has(e0)) continue;
+    // grow the chain both ways, straight on through junctions (the least-turning unnamed edge, under 35 degrees)
+    const chain = [e0]; done.add(e0);
+    for (const [start, from] of [[e0.b, e0.a], [e0.a, e0.b]]) {
+      let u = start, p = from;
+      for (let g = 0; g < 400; g++) {
+        const h0 = Math.atan2(NODES[u].x - NODES[p].x, NODES[u].y - NODES[p].y);
+        let best = null, bt = 1e9;
+        for (const a of nb(u)) {
+          if (done.has(a.e) || a.to === p) continue;
+          let t = Math.abs(Math.atan2(NODES[a.to].x - NODES[u].x, NODES[a.to].y - NODES[u].y) - h0); if (t > Math.PI) t = 2 * Math.PI - t;
+          if (t < bt) { bt = t; best = a; }
+        }
+        if (!best || (nb(u).length > 2 && bt > 0.6) || (nb(u).length <= 2 && bt > 1.6)) break;
+        done.add(best.e); chain.push(best.e); p = u; u = best.to;
+      }
+    }
+    chains.push(chain);
+  }
+  LAYOUT.genLabels = [];
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWYZ'.split('').filter(l => !used.has(l));
+  for (const ch of chains) {
+    const len = ch.reduce((a, e) => a + e.len, 0);
+    if (len < 0.022) continue; // a stub inside a junction: no name needed
+    const ends = new Set(ch.flatMap(e => [e.a, e.b])), seen = {};
+    for (const id of ends) for (const a of NODES[id].adj) if (a.e.name && a.e.name !== 'ramp' && a.e.name !== 'RWY' && !a.e.gen) { const base = a.e.name.match(/^[A-Z]+/); if (base) seen[base[0]] = (seen[base[0]] || 0) + a.e.len; }
+    const parent = Object.keys(seen).sort((a, b) => seen[b] - seen[a])[0];
+    let name = null;
+    if (parent) for (let k = 1; k < 100 && !name; k++) if (!used.has(parent + k)) name = parent + k;
+    if (!name) name = letters.length ? letters.shift() : null;
+    if (!name) for (let k = 1; k < 200 && !name; k++) if (!used.has('T' + k)) name = 'T' + k;
+    used.add(name);
+    for (const e of ch) { e.name = name; e.gen = true; }
+    if (len > 0.06) { const m = ch[Math.floor(ch.length / 2)], a = NODES[m.a], b = NODES[m.b]; LAYOUT.genLabels.push([name, (a.x + b.x) / 2, (a.y + b.y) / 2]); } // a sign on the airport view
+  }
+}
 function buildAirport(L) {
   LAYOUT = L; const d = L.data;
   for (const k in NODES) delete NODES[k];
@@ -814,6 +914,7 @@ function buildAirport(L) {
   ROT = d.brg - 90; DECL = L.decl || 0; HOFF = ROT - DECL; setRegion(L);
   d.nodes.forEach(([x, y, k], i) => addNode('n' + i, x, y, k === 'N' || k === 'S' ? 'rwy' : k && k[0] === 'h' ? 'hold' : 'twy', k ? { rwy: k.replace('h', '') } : null));
   for (const [a, b, name, w, pave] of d.edges) { const rw = name[0] === '#'; const e = addEdge('n' + a, 'n' + b, rw ? 'RWY' : name, rw); e.w = w; e.pave = !!pave; if (rw) e.rid = name.slice(1); }
+  nameTaxiways();
   TWNAMES = new Set(EDGES.map(e => e.name).filter(n => n && n !== 'RWY'));
   for (const id in d.runways) {
     const r = d.runways[id];
@@ -917,8 +1018,8 @@ function findPath(from, to, allowed, avoid, xr, soft) { // xr: runways it may cr
       if (avoid && avoid.has(v)) continue;
       if (!edgeDirOk(e, u, v)) continue;
       const off = allowed && e.name && e.name !== 'ramp' && !allowed.has(e.name);
-      if (off && !soft) continue;
-      const nd = d0 + e.len * (off ? 12 : 1) + (xr && NODES[v].kind === 'rwy' ? 0.4 : 0); // off the given route only to join it (a lead-in, a short link) // a crossing costs time: only worth it to save real distance
+      if (off && !soft && !e.gen) continue;
+      const nd = d0 + e.len * (off ? (e.gen && !soft ? 3 : 12) : 1) + (xr && NODES[v].kind === 'rwy' ? 0.4 : 0); // off the given route only to join it (a lead-in, a short link) // a crossing costs time: only worth it to save real distance
       if (!best.has(v) || nd < best.get(v)) { best.set(v, nd); prev.set(v, u); push([nd, v]); }
     }
   }
@@ -930,19 +1031,33 @@ function findPath(from, to, allowed, avoid, xr, soft) { // xr: runways it may cr
 /* ---------- runway crossings ----------
    A taxi route may cross the other active runway when that saves real distance (Heathrow's T4 departures cross
    27L). The aircraft stops at the holding point before it and waits for "cross runway 27L". */
-function crossable(ac) {
+function crossable(ac, want) {
+  // the controller said which runways to cross: any runway they named (closed or not) may be crossed
+  if (want && want.length) { const s = new Set(Object.keys(RWY).filter(rid => want.some(w => rwyMatch(w, rid)))); return s.size ? s : null; }
   if (mixedOps()) return null;
   const r = ac.kind === 'dep' ? S.rwyArr : S.rwyDep;
   return RWY[r] && !RWY[r].closed ? new Set([r]) : null;
 }
-function taxiPlan(ac, from, to, allowed, soft) {
-  const plain = findPath(from, to, allowed, null, null, soft), xr = crossable(ac);
+function taxiPlan(ac, from, to, allowed, soft, want) {
+  const plain = findPath(from, to, allowed, null, null, soft), xr = crossable(ac, want);
   const len = p => { let L = 0, c = NODES[from]; for (const k of p) { const n = NODES[k]; L += dist(c.x, c.y, n.x, n.y); c = n; } return L; };
   const xp = xr ? findPath(from, to, allowed, null, xr, soft) : null;
   const xs = xp ? crossingsOf(from, xp) : [];
-  if (xp && xs.length && (!plain || len(xp) < len(plain) * 0.75 - 0.2)) return { path: xp, xs };
+  // told to cross: take the crossing route whenever there is one; otherwise only when it saves real distance
+  if (xp && xs.length && (want && want.length || !plain || len(xp) < len(plain) * 0.75 - 0.2)) return { path: xp, xs };
   return plain ? { path: plain, xs: [] } : null;
 }
+// a crossing given with the taxi clearance (or on its own): clear those runways, and check it was safe
+function clearCrossings(ac, xs, want) {
+  const done = [];
+  for (const xc of xs || []) {
+    if (xc.clr || !want.some(w => rwyMatch(w, xc.rid))) continue;
+    xc.clr = true; done.push(rwySay(xc.rid));
+    if (!crossSafe(xc.rid).ok) { S.stats.incursions++; award(-300, `${ac.cs} cleared across ${rwySay(xc.rid)} while it was in use`); UI.log('SYS', `⚠ RUNWAY CONFLICT: ${ac.cs} cleared across ${rwySay(xc.rid)} while it was in use.`, 'alert'); }
+  }
+  return done;
+}
+const xsSay = (xs, done) => { const left = (xs || []).filter(x => !x.clr); return (done.length ? `, cross runway ${done.join(' and ')}` : '') + (left.length ? `, hold short runway ${rwySay(left[0].rid)}` : ''); };
 // where it must stop: the last node before the runway's pavement, for each runway it crosses
 function crossingsOf(from, path) {
   const out = [], all = [from, ...path];
@@ -1007,6 +1122,8 @@ function finalPoint(dNm, off) { // point on approach side at distance d, lateral
   return { x: T.x - ux * dNm + uy * off, y: T.y - uy * dNm - ux * off };
 }
 
+// a random wait with no rhythm to it: most are short, a few are long (how real events arrive)
+const expRand = mean => -Math.log(1 - Math.random()) * mean;
 function schedule(delay, fn) { S.events.push({ at: S.t + delay, fn }); }
 
 /* ---------- Aircraft creation ---------- */
@@ -1112,7 +1229,7 @@ function spawnArrival(near, preset) {
   const q = starPoint(ac);
   ac.hdg = brg(ac.x, ac.y, q.x, q.y); ac.tgtHdg = ac.hdg;
   ac.phase = 'arr'; ac.freq = 'APP'; ac.aiNext = S.t + 30; // let the pilot check in before anyone vectors it
-  if (S.opt.emg && S.t >= S.nextEmg && !S.aircraft.some(a => a.emg)) { ac.emg = { ...pick(EMG) }; if (!ac.emg.pan) ac.squawk = '7700'; ac.sitText = (ac.emg.pan ? 'declared a PAN: ' : 'declared a mayday: ') + ac.emg.t; S.nextEmg = S.t + rnd(900, 1500); }
+  if (S.opt.emg && S.t >= S.nextEmg && !S.aircraft.some(a => a.emg)) { ac.emg = { ...pick(EMG) }; if (!ac.emg.pan) ac.squawk = '7700'; ac.sitText = (ac.emg.pan ? 'declared a PAN: ' : 'declared a mayday: ') + ac.emg.t; S.nextEmg = S.t + 900 + expRand(1500); }
   S.aircraft.push(ac);
   schedule(rnd(1, 4), () => {
     if (!S.aircraft.includes(ac)) return;
@@ -1549,8 +1666,8 @@ function arrivedAtNode(ac) {
 }
 
 function beginLineup(ac, alsoTakeoff) {
-  const e = S.depEntry, i = e.path.indexOf(e.hs);
-  ac.path = e.path.slice(0, i).reverse().concat(S.depBack || []); ac.phase = 'lineup_move'; ac.toClr = !!alsoTakeoff;
+  const e = ac.depEntry || S.depEntry, i = e.path.indexOf(e.hs);
+  ac.path = e.path.slice(0, i).reverse().concat(e === S.depEntry ? S.depBack || [] : []); ac.phase = 'lineup_move'; ac.toClr = !!alsoTakeoff;
 }
 function startRoll(ac) { Radio.roar(); S.lastDep = { t: S.t, heavy: ac.perf.heavy, cs: ac.cs }; ac.phase = 'takeoff'; ac.spd = Math.max(ac.spd, 0); ac.hdg = course(); ac.request = null; }
 
@@ -1578,6 +1695,7 @@ function stepRollout(ac, dt) {
   const busy = e => S.aircraft.some(o => o !== ac && onGround(o) && [e.hs, e.tw].some(id => dist(o.x, o.y, NODES[id].x, NODES[id].y) < 0.03));
   let ok = R.entries.filter(e => e.okArr !== false && !(mixedOps() && S.depEntry && e.hs === S.depEntry.hs) && !busy(e));
   if (!ok.length) ok = R.entries.filter(e => e.okArr !== false);
+  if (ac.wantExit && !ac.exit) { const fw = (ac.wantExit.x - ac.x) * fwd; if (fw > 0.02) { ac.exit = ac.wantExit; if (fw < 0.4) ac.spd = Math.min(ac.spd, Math.max(25, fw * 300)); } ac.wantExit = fw > 0.02 ? ac.wantExit : null; }
   if (!ac.exit && ac.spd <= 70) {
     const fwdOf = e => (e.x - ac.x) * fwd;
     const good = ok.filter(e => fwdOf(e) > 0.05 && e.dx * fwd > -0.003).sort((a, b) => fwdOf(a) - fwdOf(b));
@@ -1695,13 +1813,20 @@ function approachLogic(ac, dt) {
     if (g.d < 5) ac.tgtSpd = ac.perf.vapp + (window.Env ? Env.gustAdd() : 0);
     if (g.d < 1.6 && ac.landClr && !ac.flags.windChk && window.Env) { // beyond the aircraft's wind limits, some crews go around
       ac.flags.windChk = true; const tw = Env.tailwind(), xw = Env.crosswind();
-      if ((tw > 12 || xw > 32) && Math.random() < 0.35) { const sc0 = S.score; goAround(ac, tw > 12 ? `tailwind ${tw} knots` : `crosswind ${xw} knots`); S.score = sc0; return; }
+      if ((tw > 12 || xw > 32) && !ac.emg && Math.random() < 0.35) { const sc0 = S.score; goAround(ac, tw > 12 ? `tailwind ${tw} knots` : `crosswind ${xw} knots`); S.score = sc0; return; }
     }
     // handoff to tower
     if (ac.freq === 'APP' && g.d < 14 && (!ac.request || ac.request.type !== 'handoff_twr_arr')) setRequest(ac, 'handoff_twr_arr', false);
     if (ac.freq === 'APP' && g.d < 5 && !ac.flags.twrLate) { ac.flags.twrLate = true; S.stats.missedHandoffs++; award(-25, `${ac.cs}: late handoff to Tower`); pilotCall(ac, 'handoff_twr_arr', true); }
     // stability / landing
-    if (g.d < 3.5 && ac.alt > gsAlt + 700) return goAround(ac, 'unstable approach — too high');
+    const mayday = ac.emg && !ac.emg.pan; // a crew in distress lands; the rules bend for them
+    if (g.d < 3.5 && ac.alt > gsAlt + (mayday ? 1500 : 700)) return goAround(ac, 'unstable approach — too high');
+    // like a real crew: no clearance yet on short final, they ask for it before they give up on the approach
+    if (g.d < 2.2 && !ac.landClr && !ac.flags.askedLand && ac.freq === 'TWR') { ac.flags.askedLand = true; setRequest(ac, 'landing', false); pilotSay(ac, `${facName(ac, 'TWR')}, ${ac.cs}, short final ${arrRwyName()}, request landing clearance${mayday ? ', mayday' : ''}.`, { brain: { task: 'call', must_say: `short final ${arrRwyName()}, request landing clearance`, reminder: true } }); }
+    if (g.d < 0.6 && !ac.landClr && mayday && !runwayOccupied(S.rwyArr, ac) && !(window.Sit && Sit.closed(S.rwyArr))) {
+      ac.landClr = true; award(-50, `${ac.cs} landed under its mayday without a clearance`);
+      UI.log('SYS', `${ac.cs} is in distress and landed without a clearance (the captain's authority). Clear emergency traffic to land early.`, 'alert');
+    }
     if (g.d < 0.6 && !ac.landClr) return goAround(ac, 'no landing clearance');
     if (g.d < 0.8 && ac.landClr && window.Sit && Sit.closed(S.rwyArr)) return goAround(ac, 'runway closed');
     if (g.d < 0.8 && ac.landClr && runwayOccupied(S.rwyArr, ac)) { const AR = ARRR(), o = S.aircraft.find(o => o !== ac && onGround(o) && Math.abs(o.y - AR.y) < 0.02 && o.x >= AR.x1 - 0.05 && o.x <= AR.x2 + 0.05); return goAround(ac, `runway not clear (${o ? o.cs + ' still on it' : 'traffic'})`); }
@@ -1720,7 +1845,10 @@ function runwayOccupied(rid, except) {
 
 function goAround(ac, why) {
   ac.phase = 'ga'; ac.ils = ac.loc = ac.gs = ac.landClr = false; ac.vectored = true; ac.direct = null;
-  ac.tgtAlt = 2000; ac.tgtHdg = norm360(course() + (S.flow === 'W' ? -30 : 30)); ac.tgtSpd = 200; ac.turnDir = null; ac.flags.wentAround = true;
+  ac.tgtAlt = 2000; ac.tgtHdg = norm360(course() + (S.flow === 'W' ? -30 : 30)); ac.tgtSpd = 200; ac.turnDir = null; ac.flags.wentAround = true; ac.flags.askedLand = false;
+  // fuel is real: a second missed approach eats into the reserve, and the crew says so
+  ac.flags.gaN = (ac.flags.gaN || 0) + 1;
+  if (ac.flags.gaN >= 2 && !ac.emg && !ac.minFuel && window.Sit && Sit.minFuelOf && Math.random() < 0.6) schedule(rnd(25, 50), () => S.aircraft.includes(ac) && !onGround(ac) && Sit.minFuelOf(ac));
   ac.flags.twrLate = false;
   if (window.Proc) Proc.missed(ac); // the published missed approach, until a controller says otherwise
   S.stats.ga++; award(-150, `${ac.cs} went around (${why})`);
@@ -1983,6 +2111,15 @@ function parseAlt(t) {
   return { dir, alt: v };
 }
 
+// "9" and "09" are the same runway; a side letter said is kept
+function rwyCanon(r) { const m = String(r).toUpperCase().match(/^(\d{1,2})([LRC]?)$/); return m ? m[1].padStart(2, '0') + m[2] : String(r).toUpperCase(); }
+function rwyMatch(said, rid) { const name = rwySay(rid); if (!said || !name) return false; const a = rwyCanon(said), b = rwyCanon(name); return a === b || (a.length === 2 && b.slice(0, 2) === a); }
+// the first taxiway name at the start of some words ("bravo 4 then …" -> B4)
+function twyAt(str) {
+  const toks = String(str).split(/[\s,]+/).filter(Boolean).slice(0, 5).map(w => w === 'link' ? 'l' : NATO[w] || w);
+  for (let k = toks.length; k >= 1; k--) { const cand = toks.slice(0, k).join('').toUpperCase(); if (TWNAMES.has(cand)) return cand; }
+  return null;
+}
 function parseCommands(t) {
   const c = [];
   const rwyM = t.match(/\b(0[1-9]|[12]\d|3[0-6])([lrc])\b/);
@@ -1991,11 +2128,14 @@ function parseCommands(t) {
   if (has(/\bgo around\b/)) c.push({ k: 'goaround' });
   if (has(/\bde ?-?ic(?:e|ing)\b/) && !has(/\bunable\b/)) c.push({ k: 'deice' });
   if (has(/\bfollow (?:the )?follow ?me\b|\bprogressive taxi\b|\bfollow the (?:yellow )?(?:car|vehicle)\b/)) c.push({ k: 'followme' });
-  { const xm = t.match(/\bcross (?:runway )?(\d{1,2}[lrc]?)\b/); if (xm) c.push({ k: 'cross', rwy: xm[1].toUpperCase() }); }
+  // "cross runway 27L", "cross 09 and 27R": every runway named after "cross"
+  const crossR = []; { const xm = t.match(/\bcross(?:ing)? (?:runways? )?((?:\d{1,2}[lrc]?(?: and | )?)+)/); if (xm) for (const r of xm[1].match(/\d{1,2}[lrc]?/g)) crossR.push(rwyCanon(r)); }
   const land = has(/\bcleared to land\b/);
   if (land) c.push({ k: 'land', rwy });
   if (has(/\bline up and wait\b|\bline up\b|\bposition and hold\b/)) c.push({ k: 'luaw', rwy });
-  if (has(/\bcleared (?:for )?takeoff\b|\bcleared for departure\b/)) c.push({ k: 'takeoff', rwy });
+  if (has(/\bcleared (?:for )?(?:an? )?(?:immediate )?takeoff\b|\bcleared for (?:immediate )?departure\b|\bcleared immediate takeoff\b/)) c.push({ k: 'takeoff', rwy });
+  // "vacate left at B4", "exit via A6", "turn off at Charlie": the exit the controller wants after landing
+  { const vm = t.match(/\b(?:vacate|exit|turn off|leave the runway)(?: (?:left|right))?(?: (?:at|via|on|onto|into))? (?:taxiway )?(.+)/); const tw = vm && twyAt(vm[1]); if (tw) c.push({ k: 'vacate', tw }); }
   if (has(/\bpushback\b(?:.{0,30})\bapproved\b|\bpush (?:and start )?(?:is )?approved\b|\bpush back approved\b/)) c.push({ k: 'push' });
   if (has(/\bcleared to (?!land\b)\w+/) && !has(/\bcleared to (?:the )?(?:runway|gate)\b/)) {
     const sq = t.match(/\bsquawk (\d{4})\b/);
@@ -2005,8 +2145,11 @@ function parseCommands(t) {
   if (has(/\btaxi\b/)) {
     const g = t.match(/\b(?:gate|stand|parking)(?: position)? ((?:[a-z]+ )?\d{1,3}[a-z]?)\b/);
     const toRamp = has(/\btaxi to (?:the )?(?:ramp|gate|parking|terminal)\b/);
-    c.push({ k: 'taxi', rwy, gate: g ? gateRef(g[1]) : null, ramp: toRamp || !!g, via: parseVia(t) });
-  }
+    // an intersection departure: "taxi to holding point A3", "hold short runway 27L at A3", "intersection Bravo"
+    const im = t.match(/\b(?:holding point|intersection(?: departure)?(?: from)?|hold short (?:of )?(?:runway \w+ )?at|for departure from|departure from) (?:taxiway )?(.+)/);
+    const tr = t.replace(/\bcross(?:ing)? (?:runways? )?(?:\d{1,2}[lrc]?(?: and | )?)+/, ' ').match(/\b(0[1-9]|[12]\d|3[0-6])([lrc])\b/);
+    c.push({ k: 'taxi', rwy: tr ? (tr[1] + tr[2]).toUpperCase() : null, gate: g ? gateRef(g[1]) : null, ramp: toRamp || !!g, via: parseVia(t), at: im ? twyAt(im[1]) : null, cross: crossR.length ? crossR : null });
+  } else if (crossR.length) c.push({ k: 'cross', rwys: crossR, rwy: crossR[0] });
   if (has(/\bhold position\b|\bhold your position\b|\bstop\b/)) c.push({ k: 'holdpos' });
   if (has(/\b(?:continue|resume) taxi\b|\bcontinue\b(?! heading)/) && !has(/\bcontinue approach\b/)) c.push({ k: 'resume' });
   let h = t.match(/\b(?:turn )?(left|right)? ?(?:fly )?heading (\d{1,3})\b/);
@@ -2085,19 +2228,24 @@ function applyCmd(ac, c, ai) {
         if (ac.phase === 'gate') return U('we need to push back first');
         const want = depRwyName();
         if (c.rwy && c.rwy !== want) return U(`we need runway ${want} for departure`);
-        const target = S.depEntry.hs;
         const known = c.via ? c.via.filter(v => TWNAMES.has(v)) : null;
         if (c.via && !known.length) return U(`say again the route, we don't have taxiway ${c.via.map(sayTwy).join(', ')}`);
-        const allowed = known ? new Set([...known, S.depEntry.name]) : null;
-        let plan = taxiPlan(ac, ac.node, target, allowed), note = '';
-        if (!plan && allowed) plan = taxiPlan(ac, ac.node, target, allowed, true); // join the given route by the shortest lead-in and links
-        if (!plan) { plan = taxiPlan(ac, ac.node, target, null); note = 'route'; }
+        // where on the runway: the holding point the controller named (an intersection departure), or the one the route ends on
+        const ents = DEPR().entries, named = c.at || (known && known.slice().reverse().find(n => ents.some(e => e.name === n)));
+        const entry = (named && ents.filter(e => e.name === named).sort((a, b) => dist(NODES[a.hs].x, NODES[a.hs].y, ac.x, ac.y) - dist(NODES[b.hs].x, NODES[b.hs].y, ac.x, ac.y))[0]) || S.depEntry;
+        if (c.at && entry === S.depEntry && S.depEntry.name !== c.at) return U(`we can't find holding point ${sayTwy(c.at)} for runway ${want}`);
+        const target = entry.hs;
+        const allowed = known ? new Set([...known, entry.name]) : null;
+        let plan = taxiPlan(ac, ac.node, target, allowed, false, c.cross), note = '';
+        if (!plan && allowed) plan = taxiPlan(ac, ac.node, target, allowed, true, c.cross); // join the given route by the shortest lead-in and links
+        if (!plan) { plan = taxiPlan(ac, ac.node, target, null, false, c.cross); note = 'route'; }
         if (!plan) return U('unable, no route');
         const path = plan.path;
-        ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
-        const via = known && !note ? known.join(', ') : routeNames(ac.node, path).join(', ');
-        const xsay = plan.xs.length ? `, hold short runway ${rwySay(plan.xs[0].rid)}` : '';
-        return R(`${note ? 'Unable that route. ' : ''}Runway ${want}, taxi via ${via}${xsay}, hold short runway ${want}`, ['taxi']);
+        ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing'; ac.held = false; ac.request = null; ac.depEntry = entry === S.depEntry ? null : entry; if (window.Gops) Gops.maybeLost(ac);
+        const done = c.cross ? clearCrossings(ac, plan.xs, c.cross) : [];
+        if (c.cross && !done.length) note = note || 'nocross';
+        const via = known && note !== 'route' ? known.join(', ') : routeNames(ac.node, path).join(', ');
+        return R(`${note === 'route' ? 'Unable that route. ' : ''}Runway ${want}${ac.depEntry ? ` at ${sayTwy(entry.name)}` : ''}, taxi via ${via}${xsSay(plan.xs, done)}, hold short runway ${want}${note === 'nocross' ? `. And we don't cross runway ${c.cross.join(' or ')} on this route` : ''}`, ['taxi']);
       }
       if (ac.kind === 'arr' && ['vacated', 'taxiing_in'].includes(ac.phase)) {
         if (c.gate && c.gate !== ac.gate) {
@@ -2110,22 +2258,39 @@ function applyCmd(ac, c, ai) {
         const known = c.via ? c.via.filter(v => TWNAMES.has(v)) : null;
         if (c.via && !known.length) return U(`say again the route, we don't have taxiway ${c.via.map(sayTwy).join(', ')}`);
         const allowed = known ? new Set(known) : null;
-        const plan = taxiPlan(ac, ac.node, g.node, allowed) || (allowed && taxiPlan(ac, ac.node, g.node, allowed, true)) || taxiPlan(ac, ac.node, g.node, null);
+        const plan = taxiPlan(ac, ac.node, g.node, allowed, false, c.cross) || (allowed && taxiPlan(ac, ac.node, g.node, allowed, true, c.cross)) || taxiPlan(ac, ac.node, g.node, null, false, c.cross);
         if (!plan) return U('unable, no route');
         const path = plan.path;
         ac.path = path; ac.xs = plan.xs; ac.phase = 'taxiing_in'; ac.held = false; ac.request = null; if (window.Gops) Gops.maybeLost(ac);
+        const done = c.cross ? clearCrossings(ac, plan.xs, c.cross) : [];
         const via = known ? known.join(', ') : routeNames(ac.node, path).join(', ');
-        return R(`Taxi to ${standWord()} ${ac.gate} via ${via}${plan.xs.length ? `, hold short runway ${rwySay(plan.xs[0].rid)}` : ''}`, ['taxi_in']);
+        return R(`Taxi to ${standWord()} ${ac.gate} via ${via}${xsSay(plan.xs, done)}${c.cross && !done.length ? `. And we don't cross runway ${c.cross.join(' or ')} on this route` : ''}`, ['taxi_in']);
       }
       return Q('taxi');
     }
     case 'cross': {
-      const xc = ac.xs && ac.xs[0];
-      if (!xc) return Q('cross');
-      if (c.rwy && c.rwy !== rwySay(xc.rid)) return U(`we need to cross ${rwySay(xc.rid)}`);
-      xc.clr = true;
-      if (!crossSafe(xc.rid).ok) { S.stats.incursions++; award(-300, `${ac.cs} cleared across ${rwySay(xc.rid)} while it was in use`); UI.log('SYS', `⚠ RUNWAY CONFLICT: ${ac.cs} cleared across ${rwySay(xc.rid)} while it was in use.`, 'alert'); }
-      return R(`Crossing runway ${rwySay(xc.rid)}`, ['cross']);
+      if (!onGround(ac) || !['taxiing', 'taxiing_in'].includes(ac.phase)) return Q('cross');
+      const want = c.rwys || (c.rwy ? [c.rwy] : null);
+      let xs = (ac.xs || []).filter(x => !x.clr);
+      // not on the route yet: the controller wants it across, so taxi the way that crosses there
+      if (want && !xs.some(x => want.some(w => rwyMatch(w, x.rid)))) {
+        const tgt = groundTarget(ac), pl = tgt && taxiPlan(ac, ac.node, tgt, null, false, want);
+        if (!pl || !pl.xs.length) return U(`we don't cross runway ${want.join(' or ')} on our way, ${whereWe(ac)}`);
+        ac.path = pl.path; ac.xs = pl.xs; xs = pl.xs;
+      }
+      if (!xs.length) return Q('cross');
+      const done = clearCrossings(ac, xs, want || [rwySay(xs[0].rid)]);
+      if (!done.length) return U(`we need to cross ${rwySay(xs[0].rid)}`);
+      ac.held = false;
+      return R(`Cross runway ${done.join(' and ')}`, ['cross']);
+    }
+    case 'vacate': {
+      if (ac.kind !== 'arr' || !(ac.phase === 'rollout' || (!onGround(ac) && ac.phase !== 'ga'))) return Q(`vacate at ${sayTwy(c.tw)}`);
+      const R0 = ARRR(), fwd = S.flow === 'W' ? -1 : 1, e = R0.entries.filter(e => e.name === c.tw).sort((a, b) => (a.x - b.x) * fwd)[0];
+      if (!e) return U(`there's no exit ${sayTwy(c.tw)} off runway ${arrRwyName()}`);
+      if (ac.phase === 'rollout' && (e.x - ac.x) * fwd < 0.03) return U(`we're already past ${sayTwy(c.tw)}`);
+      ac.wantExit = e;
+      return R(`Vacate at ${sayTwy(c.tw)}`);
     }
     case 'deice': {
       if (!(ac.request && ac.request.type === 'deice')) return ac.deiceUntil ? R('De-icing in progress') : Q('de-icing');
@@ -2602,6 +2767,10 @@ const AI = {
    Part 2b: VATSIM live traffic — real virtual flights become controllable sim aircraft
    ========================================================================== */
 const AIRPORT_LL = {
+  VOBL: [13.199, 77.706, 'Bengaluru'], VOMM: [12.990, 80.169, 'Chennai'], VECC: [22.655, 88.447, 'Kolkata'], VOHS: [17.231, 78.430, 'Hyderabad'], VAGO: [15.381, 73.831, 'Goa'], VIJP: [26.824, 75.812, 'Jaipur'], VILK: [26.761, 80.889, 'Lucknow'],
+  RJCC: [42.775, 141.692, 'Sapporo'], RJFF: [33.586, 130.451, 'Fukuoka'], RJOO: [34.785, 135.438, 'Osaka'], ROAH: [26.196, 127.646, 'Okinawa'], RJBB: [34.427, 135.244, 'Kansai'], RKSI: [37.469, 126.451, 'Seoul'], RCTP: [25.077, 121.233, 'Taipei'], ZSPD: [31.143, 121.805, 'Shanghai'],
+  OERK: [24.958, 46.699, 'Riyadh'], OEJN: [21.680, 39.157, 'Jeddah'], OKKK: [29.241, 47.969, 'Kuwait'], OBBI: [26.271, 50.634, 'Bahrain'], OOMS: [23.593, 58.284, 'Muscat'], OPKC: [24.906, 67.161, 'Karachi'], VCBI: [7.181, 79.884, 'Colombo'], HECA: [30.122, 31.406, 'Cairo'], FAOR: [-26.139, 28.246, 'Johannesburg'], WMKK: [2.746, 101.710, 'Kuala Lumpur'], VTBS: [13.690, 100.750, 'Bangkok'],
+  KBWI: [39.175, -76.668, 'Baltimore'], KMCI: [39.298, -94.714, 'Kansas City'], KAUS: [30.194, -97.670, 'Austin'], KHOU: [29.645, -95.279, 'Houston Hobby'], KSAT: [29.534, -98.470, 'San Antonio'], KTPA: [27.976, -82.533, 'Tampa'], KMSY: [29.993, -90.258, 'New Orleans'], KBNA: [36.124, -86.678, 'Nashville'], KSTL: [38.749, -90.370, 'St. Louis'], KSLC: [40.788, -111.978, 'Salt Lake City'], KPDX: [45.589, -122.597, 'Portland'], MMUN: [21.037, -86.877, 'Cancun'],
   KORD: [41.978, -87.904, 'Chicago O’Hare'], KATL: [33.640, -84.427, 'Atlanta'], KJFK: [40.640, -73.779, 'New York JFK'], KLAX: [33.942, -118.408, 'Los Angeles'],
   KDFW: [32.897, -97.038, 'Dallas-Fort Worth'], KDEN: [39.856, -104.674, 'Denver'], KSFO: [37.619, -122.375, 'San Francisco'], KSEA: [47.450, -122.309, 'Seattle'],
   KBOS: [42.365, -71.010, 'Boston'], KMIA: [25.795, -80.287, 'Miami'], KLAS: [36.084, -115.154, 'Las Vegas'], KMCO: [28.431, -81.308, 'Orlando'],
@@ -3100,10 +3269,22 @@ const Voice = {
   // word isn't clipped when the key goes down a moment after you start talking
   async micOpen() {
     if (this.mic) return this.mic;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(window.Settings ? Settings.micConstraint() : {}) } });
-    const ctx = new AudioContext({ sampleRate: 16000 });
-    const code = "class Tap extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('vector-tap',Tap)";
-    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { const e = new Error('insecure'); e.name = 'InsecureContext'; throw e; }
+    const base = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, ...(window.Settings ? Settings.micConstraint() : {}) } }); }
+    catch (e) {
+      // the chosen microphone is gone (unplugged, or Windows gave it a new id): use the default one instead of failing
+      if (!(window.Settings && Settings.p.mic !== 'default' && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError'))) throw e;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: base });
+      this.tell('The chosen microphone isn’t connected, so the Windows default microphone is used. Pick another in Settings › Audio.');
+    }
+    let ctx;
+    try {
+      ctx = new AudioContext({ sampleRate: 16000 });
+      const code = "class Tap extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('vector-tap',Tap)";
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    } catch (e) { stream.getTracks().forEach(t => t.stop()); try { ctx && ctx.close(); } catch (x) { } e.audioSetup = true; throw e; }
     const node = new AudioWorkletNode(ctx, 'vector-tap'), mute = ctx.createGain(); mute.gain.value = 0;
     ctx.createMediaStreamSource(stream).connect(node); node.connect(mute); mute.connect(ctx.destination);
     const m = { stream, ctx, ring: [], rec: null };
@@ -3119,9 +3300,16 @@ const Voice = {
     let m;
     try { m = await this.micOpen(); }
     catch (e) {
-      this.active = false; UI.pttState(false); this.blocked = true;
-      this.why = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site (the padlock or the icon in the address bar), then reload.' : 'No microphone was found.';
-      return this.tell(this.why);
+      this.active = false; UI.pttState(false);
+      const n = e && e.name;
+      // only a refusal sticks; anything else (device busy, unplugged, a hiccup) is tried again on the next press of the talk key
+      if (n === 'NotAllowedError' || n === 'SecurityError') { this.blocked = true; this.why = 'The microphone is blocked. Allow it for this site (the padlock or the icon in the address bar), then reload.'; return this.tell(this.why); }
+      if (n === 'InsecureContext') { this.blocked = true; this.why = 'The microphone only works over https or on localhost. Open the game at its https address.'; return this.tell(this.why); }
+      return this.tell(
+        e && e.audioSetup ? 'The microphone opened, but the audio engine couldn’t start (' + esc(e.message || n) + '). Try again, or reload.'
+        : n === 'NotReadableError' || n === 'AbortError' ? 'The microphone is in use by another program, or Windows couldn’t start it. Close the other program or pick another microphone in Settings › Audio.'
+        : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No microphone was found. Plug one in, or pick another in Settings › Audio.'
+        : 'The microphone couldn’t be opened (' + esc((e && (e.message || n)) || 'unknown error') + '). Pick another in Settings › Audio, or try again.');
     }
     if (m.ctx.state !== 'running') { try { await m.ctx.resume(); } catch (e) { } }
     if (!this.active) return; // released while the permission prompt was up
@@ -3560,7 +3748,7 @@ const R = {
     // taxiway designations painted on the pavement
     if (M > 0.28) {
       const fs = clamp(4.5 * M, 9, 13); c.font = `700 ${fs}px Inconsolata, monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      for (const [nm, x, y] of d.labels) this.sign(c, X(x), Y(y), nm, 'loc', fs);
+      for (const [nm, x, y] of (d.labels || []).concat(LAYOUT.genLabels || [])) this.sign(c, X(x), Y(y), nm, 'loc', fs);
     }
     if (window.Env) Env.grade(c, r, X, Y, sc);
   },
@@ -4497,7 +4685,7 @@ function startSession() {
   const now = new Date(); S.clockBase = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
   S.running = true; S.paused = false; S.speed = 1;
   if (window.innerWidth < 700) { R.mode = S.staffed.APP && !S.staffed.TWR && !S.staffed.GND ? 'radar' : 'ground'; syncView(); } // phones: the view for the job
-  S.spawnDep = 140; S.spawnArr = 100; S.nextEmg = rnd(360, 720); S.lastDep = null; S.caPrev = false; S.occAvg = 0;
+  S.spawnDep = 140; S.spawnArr = 100; S.nextEmg = 420 + expRand(1200); S.lastDep = null; S.caPrev = false; S.occAvg = 0;
   resetApt(); Radio.bedOn();
   document.body.classList.toggle('quiet', !Mission.cur && !S.opt.score);
   if (window.Crew) Crew.reset();

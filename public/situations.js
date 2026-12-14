@@ -64,14 +64,19 @@
   ];
   if (typeof EMG !== 'undefined') { EMG.length = 0; for (const e of INBOUND) for (let i = 0; i < e.w; i++) EMG.push(e); }
 
+  // What the day is like decides what can happen: wind shear needs gusts or storms, lasers need the dark,
+  // birds come out at dawn and dusk. wf() scales how likely each one is right now (0: it can't happen).
+  const gusty = () => { const w = S.wind || {}; return Math.max(0, (w.gust || 0) - (w.spd || 0)) >= 10 || (w.gust || 0) >= 25 || Sit.cells.length > 0; };
+  const dark = () => { try { return window.Env && Env.light ? Env.light().lights > 0.5 : false; } catch (e) { return false; } };
+  const twilight = () => { try { const l = window.Env && Env.light ? Env.light().lights : 0; return l > 0.15 && l < 0.85; } catch (e) { return false; } };
   // The catalogue. can(): is there someone (or something) this can happen to right now? start(): make it happen.
   const CAT = [
-    { id: 'mayday', name: 'Mayday inbound', major: true, pos: ['APP', 'TWR'], w: 3, can: () => true, start: () => { S.nextEmg = S.t; return true; } },
-    { id: 'depemg', name: 'Departure emergency and return', major: true, pos: ['APP', 'TWR'], w: 3,
+    { id: 'mayday', name: 'Mayday inbound', major: true, pos: ['APP', 'TWR'], w: 1, can: () => true, start: () => { S.nextEmg = S.t; return true; } },
+    { id: 'depemg', name: 'Departure emergency and return', major: true, pos: ['APP', 'TWR'], w: 1,
       can: () => S.aircraft.find(a => a.kind === 'dep' && ['climb', 'dep'].includes(a.phase) && a.alt > 1200 && a.alt < 8000 && ['TWR', 'APP'].includes(a.freq) && !a.sit),
       start: ac => depEmergency(ac) },
-    { id: 'rto', name: 'Rejected takeoff', major: true, pos: ['TWR'], w: 2, arm: true },
-    { id: 'tyre', name: 'Aircraft disabled on the runway', major: true, pos: ['TWR'], w: 2, arm: true },
+    { id: 'rto', name: 'Rejected takeoff', major: true, pos: ['TWR'], w: 1, arm: true, wf: () => gusty() ? 1.5 : 1 },
+    { id: 'tyre', name: 'Aircraft disabled on the runway', major: true, pos: ['TWR'], w: 1, arm: true },
     { id: 'incursion', name: 'Runway incursion', major: true, pos: ['TWR'], w: 2, arm: true, ok: () => mixedOps() },
     { id: 'nordo', name: 'Radio failure (7600)', major: true, pos: ['APP', 'TWR'], w: 2,
       can: () => S.aircraft.find(a => a.kind === 'arr' && a.phase === 'arr' && a.freq === 'APP' && !a.loc && !a.ils && !a.emg && !a.sit && locGeom(a.x, a.y).d > 14),
@@ -85,11 +90,11 @@
     { id: 'minfuel', name: 'Minimum fuel', pos: ['APP'], w: 2,
       can: () => S.aircraft.find(a => a.kind === 'arr' && a.phase === 'arr' && a.freq === 'APP' && !a.emg && !a.sit && !a.request && !a.loc),
       start: ac => minFuel(ac) },
-    { id: 'windshear', name: 'Wind shear go-around', pos: ['TWR'], w: 2, arm: true, hazard: true },
-    { id: 'laser', name: 'Laser illumination', pos: ['TWR'], w: 1, hazard: true,
+    { id: 'windshear', name: 'Wind shear go-around', pos: ['TWR'], w: 2, arm: true, hazard: true, ok: () => gusty() },
+    { id: 'laser', name: 'Laser illumination', pos: ['TWR'], w: 1, hazard: true, ok: () => dark(),
       can: () => S.aircraft.find(a => a.kind === 'arr' && a.loc && a.freq === 'TWR' && !a.sit && locGeom(a.x, a.y).d > 2 && locGeom(a.x, a.y).d < 7),
       start: ac => report(ac, 'laser') },
-    { id: 'birds', name: 'Bird activity', pos: ['TWR'], w: 2, hazard: true,
+    { id: 'birds', name: 'Bird activity', pos: ['TWR'], w: 1, hazard: true, wf: () => twilight() ? 3 : dark() ? 0.3 : 1,
       can: () => S.aircraft.find(a => a.freq === 'TWR' && !a.sit && ((a.kind === 'arr' && a.loc && locGeom(a.x, a.y).d < 5) || (a.kind === 'dep' && a.phase === 'climb' && a.alt < 2500))),
       start: ac => report(ac, 'birds') },
     { id: 'drone', name: 'Drone sighting', pos: ['TWR', 'APP'], w: 1, hazard: true,
@@ -382,6 +387,12 @@
 
   /* ---------- the engine ---------- */
   const Sit = {
+    // a crew that has gone around twice is getting low on fuel (asked once it is with Approach and has nothing else open)
+    minFuelOf(ac, n) {
+      if (!alive(ac) || ac.emg || ac.minFuel || onGround(ac)) return;
+      if (ac.freq !== 'APP' || ac.request || ac.sit) { if ((n || 0) < 8) schedule(15, () => this.minFuelOf(ac, (n || 0) + 1)); return; }
+      minFuel(ac);
+    },
     LBL, CAT, cells: [], vfr: [], vfrN: 0, closures: {}, hazard: null, armed: {}, next: 0, acc: 0, lastId: 0, practice: 'mix', list: null, raPairs: {},
     on() { return S.running && (Mission.cur ? !!this.list : (S.opt.emg || this.practice !== 'mix')); },
     reset() {
@@ -426,14 +437,18 @@
       const ready = [];
       for (const c of pool) { if (c.arm) ready.push([c, null]); else if (c.can) { const ac = c.can(); if (ac) ready.push([c, ac]); } else ready.push([c, null]); }
       if (!ready.length) { this.next = S.t + 20; return; }
-      const tot = ready.reduce((s, [c]) => s + c.w, 0); let r = Math.random() * tot, sel = ready[0];
-      for (const x of ready) { r -= x[0].w; if (r <= 0) { sel = x; break; } }
+      const wt = c => c.w * (c.wf ? c.wf() : 1);
+      const tot = ready.reduce((s, [c]) => s + wt(c), 0); if (tot <= 0) { this.next = S.t + 30; return; }
+      let r = Math.random() * tot, sel = ready[0];
+      for (const x of ready) { r -= wt(x[0]); if (r <= 0) { sel = x; break; } }
       const [c, ac] = sel;
       let ok;
       if (c.arm) { this.armed[c.id] = S.t + 600; ok = true; }
       else ok = c.start(ac === true ? null : ac);
-      const gap = { light: [300, 480], medium: [220, 380], heavy: [160, 300] }[S.density] || [240, 400];
-      this.next = S.t + (ok ? (this.list ? rnd(150, 240) : rnd(...gap)) : 20);
+      // no clock to it: quiet spells and busy patches, and a big event is followed by a longer breather
+      const mean = { light: 480, medium: 360, heavy: 260 }[S.density] || 380;
+      const gap = 90 + expRand(mean) * (c.major ? 1.6 : 1);
+      this.next = S.t + (ok ? (this.list ? rnd(150, 240) : gap) : 20);
     },
 
     // conditions checked once a second
@@ -475,7 +490,7 @@
           const a = ac.incursion.arr;
           if (a.phase === 'ga' && !ac.incursion.done) { ac.incursion.done = true; if (a.flags.atcGa) credit(200, `sent ${a.cs} around for the incursion`); }
         }
-        if (this.armed.windshear && ac.kind === 'arr' && ac.loc && ac.landClr && g && g.d < 1.4 && ac.alt < 700 && ac.alt > 250 && ac.freq === 'TWR') { delete this.armed.windshear; windshear(ac); continue; }
+        if (this.armed.windshear && gusty() && ac.kind === 'arr' && ac.loc && ac.landClr && g && g.d < 1.4 && ac.alt < 700 && ac.alt > 250 && ac.freq === 'TWR') { delete this.armed.windshear; windshear(ac); continue; }
         if (this.armed.tyre && ac.kind === 'arr' && ac.phase === 'rollout' && !ac.stopOnRwy && ac.spd < 120) { delete this.armed.tyre; ac.stopOnRwy = pick(['we have a burst tyre, we are stopped on the runway', 'brake fire indication, we are stopping on the runway, request the fire services']); ac.sitText = 'is disabled on the runway after landing'; Sit.seen(ac); }
         // disabled on the runway after landing
         if (ac.phase === 'rollout' && !ac.sitStop && ac.spd <= 60 && (ac.stopOnRwy || (ac.emg && ac.emg.stop))) {

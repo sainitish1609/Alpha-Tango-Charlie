@@ -205,7 +205,9 @@ const Crew = (() => {
     const rwy = /^(0[1-9]|[12]\d|3[0-6])[LRC]?$/.test((c.rwy || '').toUpperCase()) ? c.rwy.toUpperCase() : null;
     switch (c.k) {
       case 'clr': return { k: 'clr', squawk: /^[0-7]{4}$/.test(c.code) ? c.code : null, alt: c.alt >= 1000 && c.alt <= 45000 ? c.alt : null };
-      case 'taxi': { const via = (c.via || []).map(v => String(v).toUpperCase()).filter(v => /^[A-Z]\d?$/.test(v)); return { k: 'taxi', rwy, gate: c.gate > 0 ? c.gate : null, ramp: c.gate > 0, via: via.length ? via : null }; }
+      case 'taxi': { const via = (c.via || []).map(v => String(v).toUpperCase().replace(/\s+/g, '')).filter(v => TWNAMES.has(v)); const xr = (c.cross || []).map(r => rwyCanon(r)).filter(Boolean); return { k: 'taxi', rwy, gate: c.gate > 0 ? c.gate : null, ramp: c.gate > 0, via: via.length ? via : null, at: c.at && TWNAMES.has(String(c.at).toUpperCase()) ? String(c.at).toUpperCase() : null, cross: xr.length ? xr : null }; }
+      case 'cross': { const xr = (c.cross && c.cross.length ? c.cross : c.rwy ? [c.rwy] : []).map(r => rwyCanon(r)); return { k: 'cross', rwys: xr.length ? xr : null, rwy: xr[0] || null }; }
+      case 'vacate': { const tw = String(c.at || (c.via || [])[0] || '').toUpperCase(); return TWNAMES.has(tw) ? { k: 'vacate', tw } : null; }
       case 'luaw': case 'takeoff': case 'land': case 'ils': return { k: c.k, rwy };
       case 'hdg': return c.h >= 1 && c.h <= 360 ? { k: 'hdg', h: c.h, dir: c.dir || null } : null;
       case 'alt': return c.alt >= 1000 && c.alt <= 45000 ? { k: 'alt', alt: c.alt } : null;

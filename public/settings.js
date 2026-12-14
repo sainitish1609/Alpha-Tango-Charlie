@@ -34,13 +34,17 @@
     // the speakers: every game sound comes from one audio engine, so it all moves together
     async applySpeaker() {
       const R = (typeof Radio !== 'undefined' ? Radio : null), id = this.p.spk === 'default' ? '' : this.p.spk;
-      try { if (R && R.ctx && R.ctx.setSinkId) await R.ctx.setSinkId(id); } catch (e) { this.note('Couldn’t switch to that speaker: ' + e.message); }
+      try { if (R && R.ctx && R.ctx.setSinkId) await R.ctx.setSinkId(id); }
+      catch (e) { this.note('Couldn’t switch to that speaker (' + (e.message || e.name) + '), so the Windows default is used.'); try { await R.ctx.setSinkId(''); } catch (x) { } }
     },
     canPickSpeaker() { return !!(window.AudioContext && AudioContext.prototype.setSinkId); },
     micConstraint() { return this.p.mic && this.p.mic !== 'default' ? { deviceId: { exact: this.p.mic } } : {}; },
     // a new microphone: close the open one so the next press of the talk key opens the chosen device
     resetMic() {
       const V = (typeof Voice !== 'undefined' ? Voice : null); if (V && V.mic) { try { V.mic.stream.getTracks().forEach(t => t.stop()); V.mic.ctx.close(); } catch (e) { } V.mic = null; }
+      // a fresh choice gets a fresh try (a refused permission stays refused: only the browser can lift that)
+      if (V && V.blocked && !/blocked|https/.test(V.why || '')) { V.blocked = false; V.why = ''; }
+      if (typeof UI !== 'undefined' && UI.pttState) UI.pttState(false);
       // the browser's own recogniser always listens to the Windows default microphone; another device needs the game's recogniser
       if (V && this.p.mic !== 'default' && V.asrAvail && this.p.asr !== 'browser') V.server = true;
       else if (V) V.probe();
@@ -110,8 +114,9 @@
       const d = await this.devices(), app = /VECTOR-Desktop\//.test(navigator.userAgent), V = (typeof Voice !== 'undefined' ? Voice : null);
       const mics = d.mics.length ? d.mics.map(m => [m.id, m.name]) : [['default', 'Windows default']];
       const spks = d.spks.length ? d.spks.map(m => [m.id, m.name]) : [['default', 'Windows default']];
-      if (this.p.mic !== 'default' && !mics.some(m => m[0] === this.p.mic)) mics.push([this.p.mic, 'Not connected']);
-      if (this.p.spk !== 'default' && !spks.some(m => m[0] === this.p.spk)) spks.push([this.p.spk, 'Not connected']);
+      if (this.p.mic !== 'default' && !mics.some(m => m[0] === this.p.mic)) mics.push([this.p.mic, 'Not connected (the Windows default is used)']);
+      if (this.p.spk !== 'default' && !spks.some(m => m[0] === this.p.spk)) spks.push([this.p.spk, 'Not connected (the Windows default is used)']);
+      const noNames = !d.mics.some(m => m.id !== 'default' && m.name !== 'Microphone');
       if (!mics.some(m => m[0] === 'default')) mics.unshift(['default', 'Windows default']);
       if (!spks.some(m => m[0] === 'default')) spks.unshift(['default', 'Windows default']);
       const browserAsr = V && !V.server;
@@ -127,7 +132,8 @@
         ${this.row('AI controllers', this.slider('setVolAi', this.p.vol.ai))}
         ${this.row('Radio effects', this.slider('setVolFx', this.p.vol.fx), 'Static, squelch, clicks and alerts.')}
         ${this.row('Airfield sound', this.slider('setVolAmb', this.p.vol.amb), 'Wind, rain and engines as heard from the tower: loud in the airport view, faint behind the radar.')}
-        ${app ? '' : '<p class="st-dim">In a browser, devices are listed once you allow the microphone.</p>'}`;
+        ${!navigator.mediaDevices ? '<p class="st-dim">This page isn’t on https, so the browser hides the microphone and speakers. Open the game at its https address.</p>'
+          : noNames ? '<p class="st-dim">The device names show once the microphone is allowed. <button class="cbtn" id="setAllow">Allow the microphone</button></p>' : ''}`;
     },
     wire_audio(pane) {
       const mic = $('#setMic'), spk = $('#setSpk');
@@ -138,17 +144,25 @@
       }
       $('#setMicTest').onclick = () => this.meter ? this.stopMeter() : this.startMeter();
       $('#setSpkTest').onclick = () => this.testSpeaker();
+      const allow = $('#setAllow');
+      if (allow) allow.onclick = async () => { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); this.render(); } catch (e) { this.note(e.name === 'NotAllowedError' ? 'The microphone is blocked for this site: allow it from the address bar, then try again.' : 'The microphone couldn’t be opened: ' + (e.message || e.name)); } };
+      // a headset plugged in or pulled out while the window is open: list the devices again
+      if (navigator.mediaDevices && !this.onDev) { this.onDev = () => { const w = $('#settingsWin'); if (w && w.classList.contains('on') && this.tab === 'audio' && !this.meter) this.render(); }; navigator.mediaDevices.addEventListener('devicechange', this.onDev); }
     },
     async startMeter() {
       this.stopMeter();
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { ...this.micConstraint(), echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        if (!navigator.mediaDevices) throw new Error('the microphone only works over https or on localhost');
+        const base = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        let stream;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...this.micConstraint(), ...base } }); }
+        catch (e) { if (this.p.mic === 'default' || !/Overconstrained|NotFound/.test(e.name)) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
         const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
         const buf = new Float32Array(an.fftSize), bar = $('#setLevel'), btn = $('#setMicTest'); if (btn) btn.textContent = 'Stop';
         const tick = () => { if (!this.meter) return; an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v)); const lv = Math.min(1, Math.sqrt(p) * 1.15); if (bar) { bar.style.width = (lv * 100).toFixed(0) + '%'; bar.className = lv > 0.92 ? 'hot' : ''; } this.meter.raf = requestAnimationFrame(tick); };
         this.meter = { stream, ctx }; tick();
         this.note('Listening to: ' + (stream.getAudioTracks()[0].label || 'microphone'));
-      } catch (e) { this.note('The microphone couldn’t be opened: ' + (e.message || e.name)); }
+      } catch (e) { this.note('The microphone couldn’t be opened: ' + ({ NotAllowedError: 'it is blocked for this site', NotReadableError: 'another program is using it', NotFoundError: 'none is connected' }[e.name] || e.message || e.name)); }
     },
     stopMeter() { const m = this.meter; if (!m) return; this.meter = null; cancelAnimationFrame(m.raf); try { m.stream.getTracks().forEach(t => t.stop()); m.ctx.close(); } catch (e) { } const b = $('#setMicTest'); if (b) b.textContent = 'Test'; const bar = $('#setLevel'); if (bar) bar.style.width = '0'; },
     // a short radio call through the full chain: squelch, a voice-like tone, squelch tail

@@ -23,6 +23,12 @@ const CFG = {
   LOWI: { N: '08/26' },
   LSZA: { N: '01/19' },
   LFLB: { N: '18/36' },
+  KATL: { N: '08R/26L', S: '09L/27R' },
+  KDFW: { N: '18L/36R', S: '17R/35L' },
+  KORD: { N: '09R/27L', S: '10L/28R' },
+  VIDP: { N: '11L/29R', S: '11R/29L' },
+  OMDB: { N: '12L/30R', S: '12R/30L' },
+  RJTT: { N: '16R/34L', S: '16L/34R' },
 };
 
 const r5 = v => Math.round(v * 1e5) / 1e5;
